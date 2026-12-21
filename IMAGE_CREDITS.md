@@ -1,5 +1,20 @@
 # Step by Step project media
 
+## Research methods illustration
+
+The three evidence thumbnails are lossless WebP crops of the owner's uploaded
+reference screenshot, archived as
+`content/sources/step-by-step-research-reference.png` (2130×744). Crop boxes
+are interviews `(1790,39,2062,208)`, ethnography `(482,38,710,208)`, and
+survey `(1234,38,1389,208)`. The labels and layout are live HTML and CSS,
+using the project's reported 5 interviews, 6 hours of ethnography, and 26
+survey participants.
+
+Two decorative companions are cropped from the original Figma pose sheet,
+archived as `content/sources/step-by-step-figma-companion-poses.png`;
+the third comes from `content/sources/step-by-step-figma-companion.png`.
+The poses are trimmed and resized without redrawing.
+
 ## Usability testing comparisons
 
 The four before-and-after comparisons use the owner's Figma Portfolio file
@@ -45,10 +60,22 @@ The high-resolution seated companion is the owner's Figma asset,
 `content/sources/step-by-step-figma-companion.png`. Its detached motion marks
 and isolated export specks are removed; its body is otherwise unchanged
 apart from restrained desaturation. Small contact shadows seat its feet on
-the original upper bezel, above the dashboard. Mobile (1200×1392) and
-thumbnail (1200×1712 / 600×856) versions use the same completed scene, keeping
-the full laptop visible with softly blurred bookshelf/table edge extensions
-above and below. The laptop, companion and interface are never stretched.
+the original upper bezel, above the dashboard. Mobile (1200×1392) keeps its
+existing softly blurred bookshelf/table edge extensions.
+
+The thumbnail (1200×1712 / 600×856) uses the same completed scene and keeps
+the complete laptop and companion at their existing scale and position.
+Its upper extension clones two clean rows of books from the supplied library
+image, alternating the rows and mirroring selected copies to reduce obvious
+repetition. The cloned bays align with the original timber uprights and
+feather into its existing upper shelf boards; they contain no laptop,
+interface, companion, lamp or open-book pixels. Below the original laptop
+and contact shadow, one clean patch of the source desk is resized, rotated
+eight degrees to continue the grain direction, and feathered into the
+original tabletop. The thumbnail no longer uses blurred filler above or
+below. These are illustrative background extensions, not newly photographed
+or independently generated scenery. The laptop, companion and interface are
+never stretched.
 Regenerate all six images with `tools/render_step_library_mockup.py`
 (requires Pillow and ffmpeg; no network access or obsolete scene assets).
 

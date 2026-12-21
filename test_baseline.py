@@ -98,9 +98,10 @@ class BaselineTests(unittest.TestCase):
             soup = BeautifulSoup((ROOT / name).read_text(), "html.parser")
             cards = soup.select(".step-card")
             self.assertEqual(len(cards), 1)
-            self.assertEqual(cards[0].name, "div")
-            self.assertEqual(cards[0].get("tabindex"), "0")
-            self.assertEqual(cards[0].get("role"), "group")
+            self.assertEqual(cards[0].name, "a")
+            self.assertEqual(cards[0].get("href"), "/project/step-by-step/")
+            self.assertFalse(cards[0].has_attr("tabindex"))
+            self.assertFalse(cards[0].has_attr("role"))
             self.assertIsNone(cards[0].find("a"))
             self.assertTrue(cards[0].select_one("img")["alt"])
             self.assertNotIn("height", cards[0].select_one("img").attrs)
@@ -115,7 +116,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(soup.select_one(".step-bottom-nav a")["href"], "/latestprojects")
 
     def test_requested_project_order(self):
-        expected = ["Step by Step", "/project/womens-wilderness", "/project/sarinc"]
+        expected = ["/project/step-by-step/", "/project/womens-wilderness", "/project/sarinc"]
         for name in ("index.html", "latestprojects/index.html", "aboutme/index.html"):
             soup = BeautifulSoup((ROOT / name).read_text(), "html.parser")
             cards = soup.select(".project-wrapper > :is(a.project-img, .step-card)")
@@ -269,7 +270,7 @@ class BaselineTests(unittest.TestCase):
         text = soup.select_one("main").get_text(" ", strip=True)
         for phrase in ("10 weeks", "26", "5 user interviews", "5 rounds", "75%", "Product designer"):
             self.assertIn(phrase, text)
-        for obsolete in ("60%", "Team of 4", "Opportunity:", "MY CONTRIBUTION"):
+        for obsolete in ("60%", "Opportunity:", "MY CONTRIBUTION"):
             self.assertNotIn(obsolete, text)
         self.assertEqual(len(soup.select(".step-insight")), 5)
         self.assertEqual(len(soup.select(".step-testing-item")), 4)
@@ -330,16 +331,16 @@ class BaselineTests(unittest.TestCase):
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
         self.assertEqual(
             soup.select_one(".step-intro-copy").get_text(),
-            "A dashboard prototype with a menu-bar timer and a physical and virtual companion to help college students build small movement breaks into their sedentary lifestyles.",
+            "A dashboard with a menu-bar timer and a physical and virtual companion to help college students build small movement breaks into their sedentary lifestyles.",
         )
         self.assertEqual(
             soup.select_one(".step-definition").get_text(),
             "In this project, I define sedentary time as spending 7 or more hours sitting throughout the day, including at least one prolonged sitting period of 2 hours or more.",
         )
         facts = soup.select(".step-project-facts > div")
-        self.assertEqual(facts[0].dd.get_text(), "Product designer")
+        self.assertEqual(facts[0].dd.get_text(), "Product designer, part of a team of 4 designers")
         self.assertEqual(facts[1].dt.get_text(), "Research Methods")
-        self.assertEqual(facts[1].dd.get_text(), "Desk Research, Survey, Ethnography & User Interviews")
+        self.assertEqual(facts[1].dd.get_text(), "Desk Research, Survey, Ethnography, and User Interviews")
         self.assertEqual(soup.select_one("#step-challenge").get_text(), "The challenge for college students")
         challenge = soup.select_one("#step-challenge").find_parent("section")
         self.assertEqual(
@@ -351,10 +352,10 @@ class BaselineTests(unittest.TestCase):
             challenge.blockquote.get_text(),
             "How might we make it easier for college students with sedentary lifestyles to incorporate and sustain movement breaks in their daily routines?",
         )
-        self.assertEqual(soup.select_one("#step-research").get_text(), "Understanding the students’ lives")
+        self.assertEqual(soup.select_one("#step-research").get_text(), "Quantitative and qualitative research to understand students’ lives")
         research = soup.select_one("#step-research").find_parent("section")
         self.assertIn(
-            "Secondary research highlights that sedentary time has increased among university students over the last 10 years, with students spending over 7 hours per day being sedentary. We wanted to understand what that experience looked like at UW.",
+            "Desk research highlights that sedentary time has increased among university students over the last 10 years, with students spending over 7 hours per day being sedentary. We wanted to understand what that experience looked like at UW.",
             research.get_text(" ", strip=True),
         )
         evidence = research.select_one(".step-research-counts").find_next_sibling()
@@ -370,13 +371,13 @@ class BaselineTests(unittest.TestCase):
         expected_sources = [
             ["Ethnography", "Interview"],
             ["Ethnography", "Interview"],
-            ["Ethnography", "Survey", "Interview"],
+            ["Survey", "Interview"],
             ["Desk Research", "Interview"],
             ["Ethnography", "Survey"],
         ]
         findings = research.select(".step-insight")
         for number, (finding, sources) in enumerate(zip(findings, expected_sources), 1):
-            self.assertTrue(finding.h3.get_text().startswith(f"Finding {number}: "))
+            self.assertTrue(finding.h3.get_text().startswith(f"Finding {number:02} · "))
             self.assertEqual(finding.select_one(".step-requirement strong").get_text(), "Design requirement:")
             self.assertEqual([li.get_text() for li in finding.select(".step-insight-sources li")], sources)
             self.assertIs(finding.select_one(".step-requirement").find_next_sibling(), finding.select_one(".step-insight-sources"))
@@ -392,13 +393,14 @@ class BaselineTests(unittest.TestCase):
             "Offer timely cues to take a break before they experience physical discomfort.",
             findings[2].select_one(".step-requirement").get_text(),
         )
-        self.assertEqual(findings[3].h3.get_text(), "Finding 4: No breaks while focusing")
+        self.assertEqual(findings[3].h3.get_text(), "Finding 04 · No breaks while focusing")
         self.assertIn(
             "Provide noticeable reminders and adjustable break frequency and duration.",
             findings[3].select_one(".step-requirement").get_text(),
         )
-        self.assertEqual(soup.select_one("#step-ideas").get_text(), "Bringing ideas to life")
-        self.assertEqual(soup.select_one(".step-concept .step-spoiler").get_text(), "Spoiler alert: we’ll remove the widget.")
+        self.assertEqual(soup.select_one("#step-ideas").get_text(), "Using sketches to bring ideas to life")
+        self.assertIn("These early concepts helped the team understand my ideas.", soup.select_one(".step-concept").get_text())
+        self.assertEqual(soup.select_one(".step-concept .step-spoiler").get_text(), "Spoiler alert: I’ll explain why the widget isn’t in our final solution.")
         self.assertEqual(soup.select(".step-testing-number")[1].get_text(), "02 / MENU-BAR COUNTDOWN")
         css = (ROOT / "assets/step-by-step-case-study.css").read_text()
         self.assertIn(".step-case .step-definition", css)
@@ -412,17 +414,33 @@ class BaselineTests(unittest.TestCase):
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
         text = soup.select_one("main").get_text(" ", strip=True)
         self.assertNotIn("Ethnographic Studies", text)
-        self.assertEqual(soup.select_one(".step-research-count span").get_text(), "of ethnography")
+        self.assertEqual(
+            [(card.strong.get_text(), card.span.get_text()) for card in soup.select(".step-research-count")],
+            [("5", "user interviews"), ("6 hours", "of ethnography"), ("26", "survey participants")],
+        )
+        self.assertTrue((ROOT.parent / "content/sources/step-by-step-research-reference.png").is_file())
+        self.assertEqual(len(soup.select(".step-research-thumbnail")), 3)
+        self.assertEqual(len(soup.select(".step-research-companion")), 3)
+        for image in soup.select(".step-research-counts img"):
+            url = urlsplit(image["src"])
+            digest = hashlib.sha256((ROOT / url.path.lstrip("/")).read_bytes()).hexdigest()[:12]
+            self.assertEqual(url.query, f"v={digest}")
         testing = soup.select_one("#step-testing").find_parent("section")
         self.assertEqual(
             testing.h2.get_text(),
             "We iterated on our design after 5 rounds of usability testing",
         )
         self.assertIsNone(testing.select_one(".step-lede"))
+        self.assertEqual(len(testing.select(".step-testing-grid > .step-testing-item")), 4)
         self.assertNotIn("Across five rounds", text)
         self.assertNotIn("Read the walkthrough", text)
         self.assertEqual(soup.select_one(".step-spoiler strong").get_text(), "Spoiler alert:")
         css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        group_style = css.split(".step-testing-grid {", 1)[1].split("}", 1)[0]
+        item_style = css.split(".step-testing-item {", 1)[1].split("}", 1)[0]
+        self.assertIn("border:", group_style)
+        self.assertNotIn("border:", item_style)
+        self.assertIn(".step-testing-item + .step-testing-item", css)
         self.assertIn("--step-reading-width: 850px;", css)
         self.assertIn(
             ".step-case .step-shell > p,\n.step-case .step-question,\n"

@@ -182,6 +182,82 @@ def portrait(scene, size):
     return background
 
 
+def bookshelf_thumbnail(scene, size):
+    """Extend the thumbnail with real shelf/desk pixels from the supplied scene.
+
+    The full device and companion are one undistorted crop, at the same scale
+    and position as the previous thumbnail. Clean book bays are cloned above
+    it, aligned with the existing uprights. No display, keyboard, companion,
+    lamp or open-book pixels are used as extension material.
+    """
+    width, height = size
+    photo = Image.open(SOURCES / "step-by-step-grok-scene.png").convert("RGB")
+    crop = scene.crop((250 * SCALE, 0, 1506 * SCALE, 1008 * SCALE))
+    sharp = crop.resize((width, round(width * crop.height / crop.width)), LANCZOS)
+    top = round((height - sharp.height) * 0.50)
+    scale = width / 1256
+
+    background = Image.new("RGB", size)
+    # Only the plain wall and timber uprights use the top-edge continuation.
+    # The book bays below cover every stretched book pixel in that edge.
+    uprights = photo.crop((250, 0, 1506, 1)).resize((width, top), LANCZOS)
+    background.paste(uprights, (0, 0))
+    background.paste(sharp, (0, top))
+
+    # Coordinates are relative to the original x=250 crop. The center/right
+    # bays' shelves sit higher in the original scene, so their cloned rows
+    # finish at those existing shelf boards, not at one artificial seam.
+    bays = ((-250, 14, -80), (50, 454, -80),
+            (498, 823, 22), (862, 1078, 23))
+    for bay, (left, right, bottom) in enumerate(bays):
+        x = round(left * scale)
+        bay_width = round(right * scale) - x
+        row_height = round(292 * scale)
+        for row in range(2):
+            # Alternate two genuinely different source rows and their order,
+            # rather than making an obvious repeated wallpaper pattern.
+            box = (0, 0, 264, 243) if (
+                bay == 2 or (bay == 1 and row == 0)
+            ) else (0, 243, 264, 535)
+            books = photo.crop(box)
+            if (bay + row) % 2:
+                books = books.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            books = books.resize((bay_width, row_height), LANCZOS)
+            y = top + round((bottom - 292 * (2 - row)) * scale)
+            alpha = Image.new("L", books.size, 255)
+            if row == 1 and bottom > 0:
+                # This overlap is only the original upper shelf board. It
+                # ends at y=23; the companion begins at y=30 and is untouched.
+                feather = round(20 * scale)
+                draw = ImageDraw.Draw(alpha)
+                for offset in range(feather):
+                    draw.line(
+                        (0, row_height - feather + offset,
+                         bay_width, row_height - feather + offset),
+                        fill=round(255 * (feather - 1 - offset) / (feather - 1)),
+                    )
+            background.paste(books, (x, y), alpha)
+
+    # Use a single, clean desk-grain patch, not repeated bottom-edge strips.
+    # A small rotation continues the source grain's diagonal direction. The
+    # blend starts below the complete MacBook and its existing contact shadow.
+    desk_top = top + round(962 * scale)
+    border = round(150 * scale)
+    desk_height = height - desk_top
+    desk = photo.crop((1440, 748, 1792, 1008)).resize(
+        (width + 2 * border, desk_height + 2 * border), LANCZOS
+    ).rotate(8, resample=Image.Resampling.BICUBIC).crop(
+        (border, border, width + border, desk_height + border)
+    )
+    alpha = Image.new("L", desk.size, 255)
+    draw = ImageDraw.Draw(alpha)
+    feather = round(42 * scale)
+    for y in range(feather):
+        draw.line((0, y, width, y), fill=round(255 * y / feather))
+    background.paste(desk, (0, desk_top), alpha)
+    return background
+
+
 def main():
     scene = compose_scene()
     # Match the supplied 16:9 scene, preserving all four original edges.
@@ -193,7 +269,7 @@ def main():
     )
     mobile = portrait(scene, (1200, 1392))
     mobile.save(OUTPUT / "step-by-step-hero-mobile.webp", quality=93, method=6)
-    thumbnail = portrait(scene, (1200, 1712))
+    thumbnail = bookshelf_thumbnail(scene, (1200, 1712))
     thumbnail.save(
         OUTPUT / "step-by-step-thumbnail.jpg", quality=95, subsampling=0, optimize=True
     )

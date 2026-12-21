@@ -54,7 +54,7 @@ integrity hashes.
 - Step by Step's thumbnail has no permanent text label. All three cards share
   the same padded purple hover/keyboard-focus overlay with wrapping text
   (22px title, 18px description, 16px project type; 21/17/15px on narrow phones).
-  Step by Step's card remains non-clickable and keyboard-focusable by request.
+  Step by Step's card links to the published case study.
 - PetPal is unlisted, not access-restricted: `/project/petpal/` remains available.
   Its original YouTube embed URL is restored instead of the captured `.bin`.
 - `/project/step-by-step/` presents the owner's Figma case-study content,
@@ -121,15 +121,14 @@ integrity hashes.
   chrome and address bar, so no extra frame is added; both retain the same
   display size and aspect ratio as they scale responsively.
 
-Intentional preview safeguards:
+Site safeguards:
 
 - Production Google Analytics is removed.
 - Contact forms have been removed entirely; contacting Sheena uses the direct
   email and LinkedIn links on About Me instead.
 - One inaccessible Webflow stock placeholder (HTTP 403 at capture time) is
   replaced by a neutral SVG; details are in `capture-manifest.json`.
-- No domain or DNS changes have been made. `sheenachan.com` can be connected
-  after deployment is chosen.
+- `sheenachan.com` serves the static site from this VM's nginx service.
 
 ## Capture
 
