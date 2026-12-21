@@ -5,7 +5,7 @@ After=network.target
 [Service]
 User=exedev
 WorkingDirectory=/home/exedev/sheena-portfolio
-ExecStart=/usr/bin/busybox httpd -f -p 8000 -h /home/exedev/sheena-portfolio/public -c /home/exedev/sheena-portfolio/deploy/httpd.conf
+ExecStart=/usr/sbin/nginx -c /home/exedev/sheena-portfolio/deploy/nginx.conf -g "daemon off;"
 Restart=on-failure
 
 [Install]

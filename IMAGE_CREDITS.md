@@ -1,16 +1,18 @@
-# Step by Step image
+# Step by Step project media
 
-- Source: Pexels photo 4422911 — close-up of sneakers taking a step up stairs.
-- Photo page: https://www.pexels.com/photo/4422911/
-- Original download: https://images.pexels.com/photos/4422911/pexels-photo-4422911.jpeg?auto=compress&cs=tinysrgb&w=1600
-- License: https://www.pexels.com/license/
-- License checked October 31, 2026: free use and modification, including website
-  use; attribution is not required. The license's restrictions still apply.
-- Local copy: `public/assets/step-by-step-movement.jpg`, resized and compressed
-  for the portfolio. No hotlinking or paid image service is used at runtime.
+The hero graphic and listing thumbnail are compositions of frames from the
+owner-provided `Final-StepbyStep-walkthrough-45s.mp4` (home screen at 2.8s,
+reminder and companion at 20s). Lavender backgrounds, framing and shadows are
+presentation artwork. The walkthrough and its 3-second poster use that same
+owner-provided video; the WebM is a browser-compatible re-encode. The three storyboard and companion images are optimized
+WebP conversions of the owner's `scenario1.png`, `scenario2.png`, and
+`companion_widget1.png` uploads.
 
-The photograph is illustrative stock imagery, not project research or a claim
-that the photographed person or footwear brand endorses this project.
+The affinity map and before/after screenshots are from the owner's Figma frame
+(document and asset hashes documented in `content/sources/step-by-step-figma-notes.txt`).
+The original before-widget screenshot was cropped to the upper-right desktop;
+the after screenshot retains the original Figma crop. The case study labels
+concept sketches and prototype visuals rather than implying a launched product.
 
 ## Small Angel Rescue original homepage
 

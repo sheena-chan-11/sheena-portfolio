@@ -23,8 +23,8 @@ PAGES = {
         "Explore Step by Step, Women’s Wilderness, and Small Angel Rescue: UX design and research projects by Sheena Chan.",
     ),
     "project/step-by-step/index.html": (
-        "Step by Step — Coming Soon | Sheena Chan",
-        "A UX project helping U.S. college students build quick movement breaks into their routine. Full case study coming soon.",
+        "Step by Step | Sheena Chan",
+        "A UX case study helping college students build movement breaks into their daily routines.",
     ),
     "project/womens-wilderness/index.html": (
         "Women’s Wilderness | Sheena Chan",

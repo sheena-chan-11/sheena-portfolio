@@ -1,0 +1,145 @@
+STEP BY STEP — FIGMA SOURCE TRANSCRIPTION / VERIFIED RESEARCH NOTES
+Source: https://www.figma.com/design/necrd3Llt0N1FxG9Sh56Au/Portfolio?node-id=1-2
+Read December 21, 2026. Selected Frame 1, node 1:2, 1348 × 3633.
+Public browser view works. No MCP servers are registered. Standard inspection/export UI sometimes prompts sign-up; read-only canvas and loaded source images are accessible.
+Transcribed from a readable 100% whole-frame screenshot. Original spelling/grammar retained in quoted copy below. Explicit author notes are NOT publication copy.
+Whole-frame screenshot: /tmp/shelley-screenshots/25d6406b-93b1-4985-9017-8cd71647a5dd.png
+
+IMPORTANT SOURCE CORRECTIONS
+Figma role and duration differ from the earlier coming-soon copy. Figma: Product designer; 10 weeks. The owner previously supplied UX designer in a team of four and a three-month duration. The page retains the team size and uses the Figma duration; confirm the duration with the owner.
+No measured post-launch outcomes or improvement percentages are stated. 60% is survey interest, not an outcome. 75% is participant composition/limitation.
+
+TOP METADATA
+Project name: Class project - Step by Step
+Title: Breaking a sedentary lifestyle for college students
+My Role: Product designer
+Duration: 10 weeks
+
+SECTION: Sitting isn’t “bad”, but it is where trouble starts:
+1. As we age gracefully, academic and later corporate routines often involve prolonged periods of sitting.
+2. 60% of survey respondents expressed interest in taking movement breaks regularly but reported struggling to maintain the habit or not knowing how to get started
+3. Something many people don’t realize is that the risks of too much sedentary time are independent of how much you exercise (Yu, 2025)
+4. Different fitness apps offer stand reminders, but users are less likely to read them or act on them (O’Dolan et al., 2018)
+
+HERO / PRODUCT VISUAL
+A MacBook-style laptop mockup with blue macOS desktop, with a purple/green robot companion sitting above the screen. Author labels the desktop visual a video recording.
+Author note: “Note: that’s the video record, but this is the prototype link:”
+Visible prototype link: https://claude.ai/artifact/AFtiFy5RMGZVCjZRev1MXD
+This exact casing was read from screenshot; verify target before using.
+Author note beside six companion poses: “Note: Feel free to use any of these companion across the page for design”
+
+SECTION: Initial design question:
+How might we make it easier for individuals with sedentary lifestyles to develop and maintain regular walking/stretching habits throughout their day?
+
+However, we received feedback from our instructor:
+1. Narrow down the audience, so your research findings are less varied and recruitment is easier
+2. Do walking or stretching fit into our audience's schedule/routines better?
+
+SECTION: So I proposed a new design question:
+How might we make it easier for college students with sedentary lifestyles to incorporate and sustain movement breaks into their daily routines?
+
+Secondary research highlights that sedentary time has increased over the last 10-year period among university students, and university students spend over 7 hours per day being sedentary. In this project, I define sedentary time as spending 7 or more hours sitting throughout the day, including at least one prolonged sitting period of 2 hours or more. So we wanted to understand what that experience looked like at UW
+
+We analyzed 6 hours of ethnographic studies, surveyed 26 participants, and conducted 5 interviews to focus on 5 key areas:
+1. Students’ study and movement break habits based on their study environment
+2. Movement break triggers or challenges
+3. Movement reminders they found useful or not useful
+4. Body impacts from prolonged sitting or movement breaks
+5. Social context around movement break
+
+Due to the time constraint,I suggested to leverage FigJam AI to categorize our research responses:
+[Research affinity map image; twelve colored groupings of sticky notes. Original high-resolution source retrieved.]
+
+SECTION / LEAD-IN: Main takeaways from our research that reflect our primary users, rather than their supporting system, such as friends, roommates, classmates or professors.
+Five research-insight → design-requirement columns, connected by arrows:
+
+1. A few of them find social movement breaks enjoyable, but outside of class or study groups, they often take breaks alone since they’re not invited to join others
+→ Provide opportunities for social support and shared movement breaks
+
+2. Students studying in public may feel self-conscious about moving or worry about their belongings, limiting their breaks
+→ Suggest short, discreet movement options of 5 minutes or less, so students don’t need to worry about their belongings or getting attention in public
+
+3. Over half of the students lose track of time while sitting, so they experience physical discomfort
+→ Provide timely cues to remind them to take breaks, so they can reduce prolonged sitting and avoid developing discomfort
+
+4. Some students ignore fitness reminders during class or study to maintain concentration, thinking they come at the worst time, even though they feel refreshed after the movement break.
+→ Customizable settings for break frequency and duration, along with noticeable reminders
+
+5. Many students leave their seats after sitting for 30-45 minutes due to personal needs, task completion, or focus loss
+→ Use task transition cues to help them integrate movement breaks without disrupting their workflow.
+
+First three columns point to Scenario 1. Final two point to Scenario 2.
+
+SCENARIO 1
+[Six-panel hand-drawn storyboard photograph, blue ink]
+The mini study group storyboard notifies the students to take a movement break in the middle of their work at the library, so they can take breaks together and feel refreshed after the break and continue working.
+
+SCENARIO 2
+[Six-panel hand-drawn storyboard photograph, pencil]
+The part-time graduate student storyboard offers customizable settings based on the tasks she has, so she can take a movement break after work
+
+EARLY SKETCHES
+My early sketches to visualize how companion and widget can work together.
+[Hand-drawn annotated screen, companion, notification and setup flow]
+Image card caption: Companion & Widget Notifications sketches
+
+SECTION: Surprising feedback we received from 5 rounds of usability testings
+1. Participants were confused by the customizable settings, so we made the terminology clearer and simplified the process
+Author implementation note: “you can pull the screen recording and content from Slide 11, but maybe update the design to match the 2nd feedback”
+https://www.figma.com/slides/uVm1dAXD2eUgDJezuMhcGx
+
+2. The widget is taking too much space on the screen, so we changed it to a menu bar countdown
+[Two before/after desktop screenshots: the large rounded mint widget with “00:23:44 / Your Focus Time / Break reminder Every 30 min / Focus duration 2 hours / Stand up”; the updated macOS menu bar “Next Break - in 45 mins” with small companion icon.]
+Author note: “Note: this is the section I design the widget and updated the design to a ,emu bar timer”
+Author implementation note: “you can reuse the content from Slide 12”
+https://www.figma.com/slides/uVm1dAXD2eUgDJezuMhcGx
+
+3. Participants might ignore the static and generic notification over time, so we animated the companion and allowed the companion to move with the participants during breaks
+Author implementation note: “you can pull the screen recording and content from Slide 13”
+https://www.figma.com/slides/uVm1dAXD2eUgDJezuMhcGx
+
+4. Participants faced confusion while adding friends on the Community page and thought it was a social media app. We renamed features and wrote clearer descriptions.
+Author implementation note: “you can pull the screen recording and content from Slide 14, but maybe update the design to match the 2nd feedback”
+https://www.figma.com/slides/uVm1dAXD2eUgDJezuMhcGx
+
+SECTION: Reflection
+Participant diversity
+Our design question aimed to include students of all genders, but 75% of our interview and usability testing participants were female.
+
+Design prioritization
+Develop a clearer scale or set of criteria for ranking design requirements instead of relying primarily on storyboards.
+
+Usability testing evaluation
+Explore metrics to measure and compare usability testing results so we could more confidently decide which feedback mattered most.
+
+FINAL AUTHOR LAYOUT / EDITING NOTE (not case-study copy)
+“Note: Overall, I don’t want a long page, so play with the layout, so we can shorten the page as much as we can, can please review my grammar”
+
+ASSETS RETRIEVED (original image bytes, not screenshots/crops)
+During extraction, downloads were saved to /tmp/step-by-step-figma-assets/. These temporary working files are not required to serve the site. Source signed URLs and sizes are in manifest.json there. URLs are temporary signed Figma blob URLs; copy the downloaded local files to public/assets for runtime use instead of hotlinking.
+contact-sheet.jpg in the same folder visually inventories all originals and their low-resolution previews.
+High-resolution originals (filename = Figma image hash + .png; actual image formats can be verified by file/Pillow before final naming):
+b8b44d4cd51ef05c8471a560d93f09ec2b00153a.png — 1999×1245 — Scenario 1 study-group storyboard photo.
+cb42303e33bcdc54ed3b0e5eb155397f484194ee.png — 1999×1246 — Scenario 2 graduate-student storyboard photo.
+376392844fbb69aa686a7f877defa62786ec245f.png — 4096×2858 — Companion & Widget Notifications sketch.
+f9b9e1a17170e2d96c9e8d94ecfa50a7240bdf12.png — 1600×1000 — Full desktop with large mint countdown widget (before).
+e7406759f970c34b232dcbd354eeceaf0f70b7f3.png — 2192×1096 — Cropped desktop/menu-bar timer (after).
+82ba1aca4322bddb0a70891e83840df530226c93.png — 1600×1000 — Desktop screenshot used inside hero laptop.
+355146fa91dd3528bff731a25f0900b0127018bd.png — 1266×1242 — Transparent purple/green seated headphone companion (green walking badge).
+62d4ae7efb08be80633e93b6b18bf04e4d12dfe4.png — 1082×1454 — Transparent standing/stretching companion.
+83522af980d8541ecc36a5ad6ed17cfd4aaf1590.png — 1774×887 — Transparent five-companion pose sheet.
+90f147546c898e39c14e3b437a86c144a5a2226c.png — 4096×2432 — Research affinity map / FigJam AI grouping screenshot.
+e750461e9ad0a929a39742ffa33c792c77058221.png — 2400×1470 — Transparent laptop mockup frame (black/empty screen).
+d71b8f2d0cebaa5407a9ca4e6ea6d8ef416b81e7.png — 1132×1390 — Transparent seated purple robot companion, plain green circle badge (used above laptop in hero).
+
+NO CASE-STUDY CONTENT / ASSET ASSUMPTIONS
+The old Pexels sneaker image is stock, not a Figma project artifact. Prefer the verified source screenshots/companions/storyboards for this full case study.
+The Figma frame cites Yu (2025) and O’Dolan et al. (2018) but provides no full bibliographic references in the frame. No academic verification performed; present as source project research rather than unsupported medical advice.
+Slides 11–14 and the linked Claude artifact still need to be investigated for recording assets or additional text; no recording has yet been retrieved in this note version.
+
+FOLLOW-UP ACCESS CHECKS
+Linked Slides file “Final Presentation” is login-gated. Both /slides/uVm1dAXD2eUgDJezuMhcGx and /deck/uVm1dAXD2eUgDJezuMhcGx show “Sign up or log in to view ‘Final Presentation’.” Cannot verify or retrieve slides 11–14 or the requested recordings without owner-provided access/export. No additional slide text or recordings should be invented.
+The Claude artifact URL above was verified working publicly; page title “Step by Step – Together prototype”. It is suitable for an external prototype CTA. Functional prototype iframe HTML downloaded to /tmp/step-by-step-prototype.html; no clone/modification made.
+
+ASSET RETRIEVAL PROVENANCE
+The original publicly viewable Figma design loads these images in its browser viewer. Retrieved each high-resolution loaded image directly from its Figma-provided blobs.figma.com signed source URL (no screen capture or redraw). Browser viewer's image records expose image hash and source URL; paired low-res and high-res images were visually identified via contact sheet and checked against frame. manifest.json in /tmp/step-by-step-figma-assets contains full source URLs, download file paths, and dimensions for all 24 saved images. All downloads succeeded. No recordings were found in the accessible design asset set. Signed URLs expire; use local copies for site assets.

@@ -5,17 +5,17 @@ This preserves the existing design and content before internship/job-application
 
 ## Preview
 
-Serve `public/` with a static HTTP server that supports byte ranges for video
-seeking. The VM uses BusyBox:
+Serve `public/` with a static HTTP server that returns correct media types on
+byte-range requests for video seeking. The VM uses nginx:
 
 ```sh
-busybox httpd -f -p 8000 -h "$PWD/public" -c "$PWD/deploy/httpd.conf"
+nginx -c "$PWD/deploy/nginx.conf" -g "daemon off;"
 ```
 
 The VM preview runs as the `sheena-portfolio` systemd service on port 8000.
 Its checkout is `/home/exedev/sheena-portfolio`.
 The service definition is tracked in `deploy/sheena-portfolio.service`.
-`deploy/httpd.conf` supplies explicit video/font MIME types.
+`deploy/nginx.conf` configures the static server and media MIME types.
 
 ## Verify
 
@@ -28,7 +28,7 @@ python3 -m venv .venv
 ## Scope
 
 Seven pages: home, about, project listing, SARINC, Women's Wilderness, PetPal,
-and Step by Step (coming soon).
+and Step by Step.
 Images, CSS, JavaScript, and CSS-referenced fonts are copied locally.
 The original WebFont loader still loads Google Fonts externally.
 Webflow interactions remain in place; this is a baseline, not a framework rewrite.
@@ -54,12 +54,12 @@ integrity hashes.
 - Step by Step's thumbnail has no permanent text label. All three cards share
   the same padded purple hover/keyboard-focus overlay with wrapping text
   (22px title, 18px description, 16px project type; 21/17/15px on narrow phones).
-  Step by Step's non-clickable, keyboard-focusable card includes a contrasting
-  “Coming soon” badge in its overlay.
+  Step by Step's card remains non-clickable and keyboard-focusable by request.
 - PetPal is unlisted, not access-restricted: `/project/petpal/` remains available.
   Its original YouTube embed URL is restored instead of the captured `.bin`.
-- `/project/step-by-step/` is a coming-soon page; it makes no claims about
-  completed research or outcomes. Stock-image provenance is in `IMAGE_CREDITS.md`.
+- `/project/step-by-step/` presents the owner's Figma case-study content,
+  original research visuals, and a prototype walkthrough. Project media
+  provenance is in `IMAGE_CREDITS.md`.
 - Women's Wilderness uses the owner's revised case-study copy, archived at
   `content/sources/womens-wilderness-case-study.pdf`. Relevant original research
   screenshots are reused/cropped, with recommendations explicitly labeled as

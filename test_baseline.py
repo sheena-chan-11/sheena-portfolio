@@ -106,13 +106,13 @@ class BaselineTests(unittest.TestCase):
             self.assertNotIn("height", cards[0].select_one("img").attrs)
             self.assertIn("Step by Step", cards[0].get_text())
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
-        for phrase in ("coming soon", "U.S. College Students", "Movement Breaks"):
+        for phrase in ("U.S. College Students", "Movement Breaks", "What testing changed"):
             self.assertIn(phrase, soup.get_text())
         self.assertEqual(
             soup.h1.get_text(),
             "Helping U.S. College Students Build Movement Breaks into Daily Life",
         )
-        self.assertEqual(soup.select_one(".step-back")["href"], "/latestprojects")
+        self.assertEqual(soup.select_one(".step-bottom-nav a")["href"], "/latestprojects")
 
     def test_requested_project_order(self):
         expected = ["Step by Step", "/project/womens-wilderness", "/project/sarinc"]
@@ -251,46 +251,35 @@ class BaselineTests(unittest.TestCase):
                     self.assertTrue(overlay.select_one(selector).get_text(strip=True))
                 self.assertFalse(card.select(".step-card-label"))
             step_card = soup.select_one(".step-card")
-            self.assertEqual(step_card.select_one(".step-coming-badge").get_text(strip=True), "Coming soon")
-            self.assertNotIn("Coming soon", step_card.select_one(".project-type").get_text())
+            self.assertIsNone(step_card.select_one(".step-coming-badge"))
+            self.assertEqual(step_card.select_one("img")["src"], "/assets/step-by-step-thumbnail.jpg")
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
         self.assertIsNotNone(soup.select_one(f'link[href="/assets/step-by-step.css?v={version}"]'))
         css = (ROOT / "assets/step-by-step.css").read_text()
-        self.assertIn(".step-card .step-coming-badge", css)
-        self.assertIn("background: #fff", css)
+        self.assertIn("focus-visible", css)
 
-    def test_step_by_step_overview_matches_womens_wilderness_layout(self):
+    def test_step_by_step_case_study_content_and_media(self):
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
-        layout = soup.select_one(".step-layout")
-        self.assertEqual([child.get("class")[0] for child in layout.find_all(recursive=False)], ["step-title-row", "step-overview-grid", "step-followup"])
-        overview = layout.select_one(".step-overview-grid")
-        self.assertEqual([child.name for child in overview.find_all(recursive=False)], ["figure", "section"])
-        self.assertEqual(overview.select_one(".step-figure img")["src"], "/assets/step-by-step-movement.jpg")
-        self.assertIsNone(overview.select_one(".step-figure figcaption"))
-        self.assertTrue(layout.select_one(".step-title-line")["aria-hidden"])
-        self.assertEqual(
-            soup.select_one("#step-title").get_text(),
-            "Helping U.S. College Students Build Movement Breaks into Daily Life",
-        )
-        facts = soup.select(".step-facts")
-        self.assertEqual(
-            [item.get_text(" ", strip=True) for item in facts[0].find_all(["dt", "dd"], recursive=False)],
-            [
-                "Class project", "Step by Step",
-                "My Role", "UX Designer (team of 4 UX designers)",
-                "Research Methods", "Desk Research, Survey, Ethnography, User Interview",
-                "Duration", "3 months",
-            ],
-        )
-        self.assertIn("The full case study is coming soon.", soup.select_one(".step-status").get_text())
-        css = (ROOT / "assets/step-by-step.css").read_text()
-        self.assertIn("grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)", css)
-        self.assertIn('font: 400 20px/42px "PT Sans", sans-serif', css)
-        self.assertIn('font: 700 18px/26px "PT Sans", sans-serif', css)
-        self.assertIn("font: 300 18px/26px Lato, sans-serif", css)
-        self.assertIn('class="step-decoration"', str(soup.select_one(".step-decoration")))
-        self.assertIn("@media (max-width: 767px)", css)
-        self.assertIn("max-width: 334px", css)
+        version = hashlib.sha256((ROOT / "assets/step-by-step-case-study.css").read_bytes()).hexdigest()[:12]
+        self.assertIsNotNone(soup.select_one(f'link[href="/assets/step-by-step-case-study.css?v={version}"]'))
+        self.assertEqual(soup.select_one(".step-hero-art img")["src"], "/assets/step-by-step-hero.jpg")
+        self.assertEqual(soup.select_one(".step-hero-art source[media]")["srcset"], "/assets/step-by-step-hero-mobile.webp")
+        text = soup.select_one("main").get_text(" ", strip=True)
+        for phrase in ("10 weeks", "60%", "26", "5 user interviews", "five rounds", "75%", "Team of 4"):
+            self.assertIn(phrase, text)
+        self.assertEqual(len(soup.select(".step-insight")), 5)
+        self.assertEqual(len(soup.select(".step-testing-item")), 4)
+        self.assertEqual(len(soup.select(".step-storyboards figure")), 2)
+        self.assertEqual(len(soup.select(".step-reflection")), 3)
+        video = soup.select_one("video")
+        self.assertTrue(video.has_attr("controls"))
+        self.assertEqual([source["type"] for source in video.select("source")], ["video/webm", "video/mp4"])
+        self.assertTrue(soup.select_one(".step-transcript summary"))
+        self.assertIsNotNone(soup.select_one('a[href="https://claude.ai/artifact/AFtiFy5RMGZVCjZRev1MXD"]'))
+        for element in soup.select("main img, main video source"):
+            src = element.get("src", "")
+            self.assertTrue((ROOT / urlsplit(src).path.lstrip("/")).is_file(), src)
+        self.assertNotIn("coming soon", text.lower())
 
     def test_womens_wilderness_revised_case_study(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
