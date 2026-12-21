@@ -19,9 +19,7 @@
 .step-hero-art img {
   display: block;
   width: 100%;
-  height: min(64vw, 660px);
-  object-fit: contain;
-  object-position: center;
+  height: auto;
 }
 .step-shell { width: min(100% - 64px, 1120px); margin: 0 auto; }
 .step-introduction { padding: 78px 0 68px; }
@@ -56,12 +54,9 @@
 .step-case h2 { margin: 0; font-size: clamp(25px, 2.4vw, 32px); line-height: 1.3; font-weight: 400; }
 .step-case h3 { margin: 0 0 10px; font-size: 20px; line-height: 1.35; font-weight: 700; }
 .step-case p { margin-top: 0; }
+.step-case .step-definition { max-width: 640px; margin: 20px 0 0; color: var(--step-muted); font-size: 14px; line-height: 1.65; }
 .step-lede { max-width: 850px; margin-bottom: 28px; }
-.step-problem-grid { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 48px; align-items: center; }
 .step-question { margin: 24px 0 0; padding: 24px 28px; border-left: 3px solid var(--step-purple); background: #f1edfb; font: 700 clamp(20px, 2vw, 24px)/1.5 "PT Sans", sans-serif; }
-.step-stat { padding: 28px; border-radius: 16px; background: #f1edfb; text-align: center; }
-.step-stat strong { display: block; color: #4830e6; font: 700 52px/1 "PT Sans", sans-serif; }
-.step-stat span { display: block; margin-top: 12px; font: 400 15px/1.55 Lato, sans-serif; }
 .step-research-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 30px 0 34px; }
 .step-research-count { padding: 20px 22px; background: #fff; border: 1px solid #e7e1f3; border-radius: 10px; }
 .step-research-count strong { display: block; color: #4830e6; font: 700 34px/1.1 "PT Sans", sans-serif; }
@@ -71,7 +66,10 @@
 .step-insight h3 { font-size: 18px; }
 .step-insight p { margin: 0; font-size: 16px; line-height: 1.55; }
 .step-insight p + p { margin-top: 11px; }
-.step-insight .step-opportunity { color: #5040a1; }
+.step-insight .step-requirement { color: #5040a1; }
+.step-insight-sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin-top: 16px; color: var(--step-muted); font: 400 13px/1.5 "PT Sans", sans-serif; }
+.step-insight-sources ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.step-insight-sources li { padding: 3px 8px; border-radius: 4px; background: #f0edf6; color: #49435e; font: inherit; }
 .step-evidence { margin: 32px 0 0; }
 .step-evidence a { display: block; }
 .step-evidence img { display: block; width: 100%; height: auto; }
@@ -84,6 +82,7 @@
 .step-storyboards figcaption strong { display: block; margin-bottom: 4px; font: 700 17px/1.4 "PT Sans", sans-serif; }
 .step-concept { display: grid; grid-template-columns: .75fr 1.25fr; align-items: center; gap: 40px; margin-top: 44px; }
 .step-concept p { font-size: 16px; line-height: 1.65; }
+.step-concept .step-spoiler { margin-bottom: 0; color: #5040a1; font-size: 14px; font-weight: 700; }
 .step-concept figure { margin: 0; padding: 12px; background: #faf8fd; border: 1px solid #e7e1f3; border-radius: 10px; }
 .step-concept img { display: block; width: 100%; height: auto; }
 .step-testing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 30px; }
@@ -106,7 +105,7 @@
 .step-bottom-nav a { text-decoration: none; }
 .step-bottom-nav a:hover { text-decoration: underline; }
 @media (max-width: 767px) {
-  .step-hero-art img { height: auto; max-height: 610px; object-fit: contain; }
+
   .step-shell { width: calc(100% - 40px); }
   .step-introduction { padding: 52px 0 48px; }
   .step-intro-layout { grid-template-columns: 1fr; gap: 34px; }
@@ -114,8 +113,7 @@
   .step-intro-copy { font-size: 18px; }
   .step-project-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .step-section { padding: 52px 0; }
-  .step-problem-grid, .step-concept { grid-template-columns: 1fr; gap: 24px; }
-  .step-stat { text-align: left; }
+  .step-concept { grid-template-columns: 1fr; gap: 24px; }
   .step-research-counts { gap: 8px; }
   .step-research-count { padding: 15px 10px; }
   .step-research-count strong { font-size: 28px; }
@@ -132,5 +130,5 @@
 .step-test-comparison figure { margin: 0; }
 .step-test-comparison figcaption { margin-bottom: 9px; color: #5040a1; font: 700 14px/1.4 "PT Sans", sans-serif; }
 .step-test-comparison img { display: block; width: 100%; height: auto; border: 1px solid #e0d9ed; border-radius: 8px; }
-.step-research-evidence .step-evidence { margin-top: 20px; }
+.step-research-evidence { margin: 0 0 32px; }
 @media (max-width: 767px) { .step-test-comparison { grid-template-columns: 1fr; } }

@@ -252,7 +252,7 @@ class BaselineTests(unittest.TestCase):
                 self.assertFalse(card.select(".step-card-label"))
             step_card = soup.select_one(".step-card")
             self.assertIsNone(step_card.select_one(".step-coming-badge"))
-            self.assertEqual(step_card.select_one("img")["src"], "/assets/step-by-step-thumbnail.jpg")
+            self.assertEqual(urlsplit(step_card.select_one("img")["src"]).path, "/assets/step-by-step-thumbnail.jpg")
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
         self.assertIsNotNone(soup.select_one(f'link[href="/assets/step-by-step.css?v={version}"]'))
         css = (ROOT / "assets/step-by-step.css").read_text()
@@ -262,11 +262,13 @@ class BaselineTests(unittest.TestCase):
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
         version = hashlib.sha256((ROOT / "assets/step-by-step-case-study.css").read_bytes()).hexdigest()[:12]
         self.assertIsNotNone(soup.select_one(f'link[href="/assets/step-by-step-case-study.css?v={version}"]'))
-        self.assertEqual(soup.select_one(".step-hero-art img")["src"], "/assets/step-by-step-hero.jpg")
-        self.assertEqual(soup.select_one(".step-hero-art source[media]")["srcset"], "/assets/step-by-step-hero-mobile.webp")
+        self.assertEqual(urlsplit(soup.select_one(".step-hero-art img")["src"]).path, "/assets/step-by-step-hero.jpg")
+        self.assertEqual(urlsplit(soup.select_one(".step-hero-art source[media]")["srcset"]).path, "/assets/step-by-step-hero-mobile.webp")
         text = soup.select_one("main").get_text(" ", strip=True)
-        for phrase in ("10 weeks", "60%", "26", "5 user interviews", "five rounds", "75%", "Team of 4"):
+        for phrase in ("10 weeks", "26", "5 user interviews", "five rounds", "75%", "Product designer"):
             self.assertIn(phrase, text)
+        for obsolete in ("60%", "Team of 4", "Opportunity:", "MY CONTRIBUTION"):
+            self.assertNotIn(obsolete, text)
         self.assertEqual(len(soup.select(".step-insight")), 5)
         self.assertEqual(len(soup.select(".step-testing-item")), 4)
         self.assertEqual(len(soup.select(".step-storyboards figure")), 2)
@@ -280,6 +282,100 @@ class BaselineTests(unittest.TestCase):
             src = element.get("src", "")
             self.assertTrue((ROOT / urlsplit(src).path.lstrip("/")).is_file(), src)
         self.assertNotIn("coming soon", text.lower())
+
+    def test_step_by_step_mockups_are_cache_versioned(self):
+        for name in ("index.html", "latestprojects/index.html", "aboutme/index.html", "project/step-by-step/index.html"):
+            soup = BeautifulSoup((ROOT / name).read_text(), "html.parser")
+            selector = ".step-hero-art img, .step-hero-art source" if name.startswith("project/") else ".step-card > img.project-img"
+            for image in soup.select(selector):
+                urls = [image.get("src", "")]
+                urls += [part.strip().split()[0] for part in image.get("srcset", "").split(",") if part.strip()]
+                for url in filter(None, urls):
+                    parsed = urlsplit(url)
+                    version = hashlib.sha256((ROOT / parsed.path.lstrip("/")).read_bytes()).hexdigest()[:12]
+                    self.assertEqual(parsed.query, f"v={version}", url)
+
+    def test_step_by_step_revised_copy_and_research_structure(self):
+        soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
+        self.assertEqual(
+            soup.select_one(".step-intro-copy").get_text(),
+            "A dashboard prototype with a menu-bar timer and a physical and virtual companion to help college students build small movement breaks into their sedentary lifestyles.",
+        )
+        self.assertEqual(
+            soup.select_one(".step-definition").get_text(),
+            "In this project, I define sedentary time as spending 7 or more hours sitting throughout the day, including at least one prolonged sitting period of 2 hours or more.",
+        )
+        facts = soup.select(".step-project-facts > div")
+        self.assertEqual(facts[0].dd.get_text(), "Product designer")
+        self.assertEqual(facts[1].dt.get_text(), "Research Methods")
+        self.assertEqual(facts[1].dd.get_text(), "Desk Research, Survey, Ethnography & User Interviews")
+        self.assertEqual(soup.select_one("#step-challenge").get_text(), "The challenge for college students")
+        challenge = soup.select_one("#step-challenge").find_parent("section")
+        self.assertEqual(
+            challenge.select_one(".step-lede").get_text(),
+            "College life often involves long stretches of sitting. Students use different fitness apps that offer stand reminders, but they are less likely to read them or act on them (O’Dolan et al., 2018). We started with a broad question about building walking and stretching habits, then narrowed our focus to college students and the routines that shape their days.",
+        )
+        self.assertIsNone(challenge.select_one(".step-stat, .step-problem-grid"))
+        self.assertEqual(
+            challenge.blockquote.get_text(),
+            "How might we make it easier for college students with sedentary lifestyles to incorporate and sustain movement breaks in their daily routines?",
+        )
+        self.assertEqual(soup.select_one("#step-research").get_text(), "Understanding the students’ lives")
+        research = soup.select_one("#step-research").find_parent("section")
+        self.assertIn(
+            "Secondary research highlights that sedentary time has increased among university students over the last 10 years, with students spending over 7 hours per day being sedentary. We wanted to understand what that experience looked like at UW.",
+            research.get_text(" ", strip=True),
+        )
+        evidence = research.select_one(".step-research-counts").find_next_sibling()
+        self.assertEqual(evidence.name, "figure")
+        self.assertIsNone(evidence.find_parent("details"))
+        self.assertEqual(evidence.img["src"], "/assets/step-by-step-affinity-map.webp")
+        self.assertEqual(evidence.a["href"], evidence.img["src"])
+        self.assertEqual(evidence.a["target"], "_blank")
+        self.assertIn("noopener", evidence.a["rel"])
+        synthesis = evidence.find_next_sibling()
+        self.assertIn("I suggested using FigJam AI", synthesis.get_text())
+        self.assertIn("step-insights", synthesis.find_next_sibling()["class"])
+        expected_sources = [
+            ["Ethnographic Studies", "Interview"],
+            ["Ethnographic Studies", "Interview"],
+            ["Ethnographic Studies", "Survey", "Interview"],
+            ["Desk Research", "Interview"],
+            ["Ethnographic Studies", "Survey"],
+        ]
+        findings = research.select(".step-insight")
+        for number, (finding, sources) in enumerate(zip(findings, expected_sources), 1):
+            self.assertTrue(finding.h3.get_text().startswith(f"Finding {number}: "))
+            self.assertEqual(finding.select_one(".step-requirement strong").get_text(), "Design requirement:")
+            self.assertEqual([li.get_text() for li in finding.select(".step-insight-sources li")], sources)
+            self.assertIs(finding.select_one(".step-requirement").find_next_sibling(), finding.select_one(".step-insight-sources"))
+        self.assertEqual(
+            findings[0].p.get_text(),
+            "Many students find social movement breaks enjoyable, but outside class or study groups, they often take breaks alone because they aren’t invited to join others.",
+        )
+        self.assertEqual(
+            findings[1].p.get_text(),
+            "A few students studying in public feel self-conscious about moving or worry about their belongings, limiting their breaks.",
+        )
+        self.assertIn(
+            "Offer timely cues to take a break before they experience physical discomfort.",
+            findings[2].select_one(".step-requirement").get_text(),
+        )
+        self.assertEqual(findings[3].h3.get_text(), "Finding 4: No breaks while focusing")
+        self.assertIn(
+            "Provide noticeable reminders and adjustable break frequency and duration.",
+            findings[3].select_one(".step-requirement").get_text(),
+        )
+        self.assertEqual(soup.select_one("#step-ideas").get_text(), "Bringing ideas to life")
+        self.assertEqual(soup.select_one(".step-concept .step-spoiler").get_text(), "Spoiler alert: we’ll remove the widget.")
+        self.assertEqual(soup.select(".step-testing-number")[1].get_text(), "02 / MENU-BAR COUNTDOWN")
+        css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        self.assertIn(".step-case .step-definition", css)
+        self.assertIn("font-size: 14px", css)
+        self.assertIn(".step-insight-sources", css)
+        self.assertIn("height: auto", css.split(".step-hero-art img {", 1)[1].split("}", 1)[0])
+        self.assertNotIn("min(64vw, 660px)", css)
+        self.assertNotIn("max-height: 610px", css)
 
     def test_womens_wilderness_revised_case_study(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")

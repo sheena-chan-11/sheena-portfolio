@@ -1,10 +1,23 @@
 # Step by Step project media
 
-The hero graphic and listing thumbnail are compositions of frames from the
-owner-provided `Final-StepbyStep-walkthrough-45s.mp4` (home screen at 2.8s,
-reminder and companion at 20s). Lavender backgrounds, framing and shadows are
-presentation artwork. The walkthrough and its 3-second poster use that same
-owner-provided video; the WebM is a browser-compatible re-encode. The three storyboard and companion images are optimized
+The full-width hero and project thumbnail are illustrative composites, not a
+photograph of a deployed product. They combine the owner's Step by Step
+prototype screen and Figma laptop/companion artwork with a library backdrop.
+The library photo is by Tuyen Vo, published December 15, 2021:
+https://unsplash.com/photos/7o7DqXJArf4 . The photo is offered under the
+Unsplash License: https://unsplash.com/license . It is cropped for the hero
+and thumbnail and stored locally rather than hotlinked. No endorsement by the
+photographer or venue is implied.
+
+The laptop and high-resolution companion are owner-provided Figma assets; the
+dashboard is a crop from 2.8 seconds into the supplied walkthrough. The
+companion's detached motion marks were removed, and shadows were added for the
+composite. Source files live in `content/sources/`; regenerate the six mockup
+images with `tools/render_step_library_mockup.py` (requires Pillow and ffmpeg).
+
+The walkthrough and its 3-second poster use the owner-provided
+`Final-StepbyStep-walkthrough-45s.mp4`; the WebM is a browser-compatible
+re-encode. The three storyboard and companion-sketch images are optimized
 WebP conversions of the owner's `scenario1.png`, `scenario2.png`, and
 `companion_widget1.png` uploads.
 
