@@ -1,19 +1,30 @@
 # Step by Step project media
 
 The full-width hero and project thumbnail are illustrative composites, not a
-photograph of a deployed product. They combine the owner's Step by Step
-prototype screen and Figma laptop/companion artwork with a library backdrop.
-The library photo is by Tuyen Vo, published December 15, 2021:
-https://unsplash.com/photos/7o7DqXJArf4 . The photo is offered under the
-Unsplash License: https://unsplash.com/license . It is cropped for the hero
-and thumbnail and stored locally rather than hotlinked. No endorsement by the
-photographer or venue is implied.
+photograph of a deployed product. Their library, MacBook, lamp and book scene
+is the owner's supplied generated image, `Grok Image 2026-12-06 at 11.26.42.png`,
+archived at `content/sources/step-by-step-grok-scene.png` (1792×1008).
+The hero preserves that entire scene at its natural 16:9 ratio: 2400×1350 and
+1600×900. The earlier Unsplash library photograph and separate Figma laptop
+are not used in the current hero or thumbnail.
 
-The laptop and high-resolution companion are owner-provided Figma assets; the
-dashboard is a crop from 2.8 seconds into the supplied walkthrough. The
-companion's detached motion marks were removed, and shadows were added for the
-composite. Source files live in `content/sources/`; regenerate the six mockup
-images with `tools/render_step_library_mockup.py` (requires Pillow and ffmpeg).
+The scene's generated placeholder interface is completely replaced by the
+owner's actual dashboard, cropped at `(210,112,1390,872)` from 2.8 seconds
+into `public/assets/step-by-step-walkthrough.mp4`. The complete app is fitted
+inside the existing display without changing its proportions; only the blue
+desktop exterior to its rounded window is masked. The screen is mapped to
+the existing display's four corners, retaining the original MacBook bezel.
+
+The high-resolution seated companion is the owner's Figma asset,
+`content/sources/step-by-step-figma-companion.png`. Its detached motion marks
+and isolated export specks are removed; its body is otherwise unchanged
+apart from restrained desaturation. Small contact shadows seat its feet on
+the original upper bezel, above the dashboard. Mobile (1200×1392) and
+thumbnail (1200×1712 / 600×856) versions use the same completed scene, keeping
+the full laptop visible with softly blurred bookshelf/table edge extensions
+above and below. The laptop, companion and interface are never stretched.
+Regenerate all six images with `tools/render_step_library_mockup.py`
+(requires Pillow and ffmpeg; no network access or obsolete scene assets).
 
 The walkthrough and its 3-second poster use the owner-provided
 `Final-StepbyStep-walkthrough-45s.mp4`; the WebM is a browser-compatible

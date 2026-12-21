@@ -264,6 +264,8 @@ class BaselineTests(unittest.TestCase):
         self.assertIsNotNone(soup.select_one(f'link[href="/assets/step-by-step-case-study.css?v={version}"]'))
         self.assertEqual(urlsplit(soup.select_one(".step-hero-art img")["src"]).path, "/assets/step-by-step-hero.jpg")
         self.assertEqual(urlsplit(soup.select_one(".step-hero-art source[media]")["srcset"]).path, "/assets/step-by-step-hero-mobile.webp")
+        self.assertEqual((soup.select_one(".step-hero-art img")["width"], soup.select_one(".step-hero-art img")["height"]), ("2400", "1350"))
+        self.assertTrue((ROOT.parent / "content/sources/step-by-step-grok-scene.png").is_file())
         text = soup.select_one("main").get_text(" ", strip=True)
         for phrase in ("10 weeks", "26", "5 user interviews", "five rounds", "75%", "Product designer"):
             self.assertIn(phrase, text)

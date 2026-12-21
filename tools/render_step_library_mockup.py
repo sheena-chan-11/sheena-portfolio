@@ -1,70 +1,208 @@
-from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageChops
-from pathlib import Path
+"""Reproduce the Step by Step scene composites (Pillow and ffmpeg).
+
+The supplied scene stays intact: only its placeholder display is replaced,
+and the owner's physical companion is seated on the existing upper bezel.
+All coordinates below refer to the original 1792 x 1008 scene.
+"""
+
 from collections import deque
 from io import BytesIO
+from pathlib import Path
 import subprocess
+
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+
 ROOT = Path(__file__).resolve().parents[1]
-S = ROOT / 'content/sources'
-O = ROOT / 'public/assets'
-L=Image.Resampling.LANCZOS
-photo=Image.open(S/'step-by-step-library-photo.jpg').convert('RGB')
-frame=Image.open(S/'step-by-step-figma-laptop.png').convert('RGBA').crop((0,0,2400,1395))
-# Dashboard is an untouched crop of the owner's walkthrough at 00:02.8.
-video = O/'step-by-step-walkthrough.mp4'
-frame_bytes = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', '2.8', '-i', str(video), '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], check=True, stdout=subprocess.PIPE).stdout
-app=Image.open(BytesIO(frame_bytes)).crop((210,112,1390,872)).convert('RGBA')
-am=Image.new('L',app.size); ImageDraw.Draw(am).rounded_rectangle((0,0,app.width-1,app.height-1),radius=31,fill=255); app.putalpha(am)
-# Fit, rather than stretch, the authentic app into the original MacBook screen.
-screen=Image.new('RGBA',(1920,1200),(246,245,248,255)); app=app.resize((1863,1200),L); screen.alpha_composite(app,(28,0))
-mask=Image.new('L',screen.size); ImageDraw.Draw(mask).rounded_rectangle((0,0,1919,1199),radius=8,fill=255); screen.putalpha(mask)
-frame.alpha_composite(screen,(240,44))
-# A very restrained glass reflection retains screen legibility.
-glass=Image.new('RGBA',frame.size); gd=ImageDraw.Draw(glass); gd.polygon([(240,44),(970,44),(240,860)],fill=(255,255,255,7)); frame.alpha_composite(glass)
-robot=Image.open(S/'step-by-step-figma-companion.png').convert('RGBA')
-# Only remove detached decorative motion marks; preserve the original physical body.
-a=robot.getchannel('A'); d=ImageDraw.Draw(a)
-for box in [(230,50,337,182),(154,126,282,237),(126,228,254,312)]: d.rectangle(box,fill=0)
-# Keep the connected physical body, discarding isolated transparent-export specks.
-binmask=a.point(lambda p:255 if p>=90 else 0); pix=binmask.load(); seen=set(); q=deque([(650,650)]); seen.add((650,650))
-while q:
- x,y=q.popleft()
- for xx,yy in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
-  if 0<=xx<robot.width and 0<=yy<robot.height and (xx,yy) not in seen and pix[xx,yy]: seen.add((xx,yy)); q.append((xx,yy))
-keep=Image.new('L',robot.size); kp=keep.load()
-for x,y in seen: kp[x,y]=255
-keep=keep.filter(ImageFilter.MaxFilter(5)); a=ImageChops.multiply(a,keep); robot.putalpha(a); robot=robot.crop(a.getbbox())
-# Warm the otherwise studio-cool original gently to suit the photographed room.
-robot=ImageEnhance.Color(robot).enhance(.92)
+SOURCES = ROOT / "content/sources"
+OUTPUT = ROOT / "public/assets"
+LANCZOS = Image.Resampling.LANCZOS
+SCALE = 2  # Antialias the fitted display and the physical companion.
+SOURCE_SIZE = (1792, 1008)
+DISPLAY = ((460.5, 157), (1294, 158.3), (1294, 704.5), (460.5, 707.5))
 
-def ellipse(im,box,blur,alpha,color=(30,24,17)):
- s=Image.new('RGBA',im.size); ImageDraw.Draw(s).ellipse(tuple(round(n) for n in box),fill=(*color,alpha)); s=s.filter(ImageFilter.GaussianBlur(blur)); im.alpha_composite(s)
 
-def compose(size,crop,laptop,robot_width):
- im=photo.crop(crop).resize(size,L).filter(ImageFilter.GaussianBlur(1.5)).convert('RGBA')
- x,y,w=laptop; device=frame.resize((w,round(w*frame.height/frame.width)),L); h=device.height; base=y+h-5
- # Broad ambient occlusion plus a narrow grounded contact shadow on the real tabletop.
- ellipse(im,(x+w*.03,base-21,x+w*.99,base+42),26,95)
- ellipse(im,(x+w*.075,base-10,x+w*.93,base+12),7,95)
- im.alpha_composite(device,(x,y))
- rw=robot_width; r=robot.resize((rw,round(rw*robot.height/robot.width)),L)
- rx=round(x+w*.70-rw/2); ry=round(y-r.height+rw*.10)
- # Contact shadow sits ON the upper lid; feet overlap the actual top edge slightly.
- ellipse(im,(rx+rw*.16,y-5,rx+rw*.89,y+rw*.11),5,155,(17,14,22))
- # Soft occlusion immediately below the feet; no floating drop-shadow halo.
- sh=Image.new('RGBA',im.size); sa=Image.new('L',im.size); sa.paste(r.getchannel('A'),(rx+2,ry+5)); sa=sa.filter(ImageFilter.GaussianBlur(4)).point(lambda v:round(v*.22)); sh.paste((13,10,19,255),(0,0,*im.size)); sh.putalpha(sa)
- # Restrict robot shadow to the physical laptop lid.
- cm=Image.new('L',im.size); ImageDraw.Draw(cm).rectangle((x+round(w*.083),y,x+round(w*.918),base-30),fill=255); sh.putalpha(ImageChops.multiply(sh.getchannel('A'),cm)); im.alpha_composite(sh)
- im.alpha_composite(r,(rx,ry))
- return im.convert('RGB')
+def perspective_coefficients(destination, source):
+    """Solve the output-to-input homography, without a NumPy dependency."""
+    rows = []
+    for (x, y), (u, v) in zip(destination, source):
+        rows.extend((
+            [x, y, 1, 0, 0, 0, -u * x, -u * y, u],
+            [0, 0, 0, x, y, 1, -v * x, -v * y, v],
+        ))
+    for column in range(8):
+        pivot = max(range(column, 8), key=lambda row: abs(rows[row][column]))
+        rows[column], rows[pivot] = rows[pivot], rows[column]
+        divisor = rows[column][column]
+        rows[column] = [value / divisor for value in rows[column]]
+        for row in range(8):
+            if row != column:
+                multiple = rows[row][column]
+                rows[row] = [
+                    a - multiple * b for a, b in zip(rows[row], rows[column])
+                ]
+    return tuple(row[-1] for row in rows)
 
-hero=compose((2400,1200),(0,1050,3000,2550),(475,275,1450),200)
-thumb=compose((1200,1712),(700,600,2600,3311),(35,540,1130),172)
-mobile=compose((1200,1392),(500,800,2700,3352),(35,420,1130),172)
-for im,name in [(hero,'step-by-step-hero'),(thumb,'step-by-step-thumbnail'),(mobile,'step-by-step-hero-mobile')]:
- if name=='step-by-step-hero':
-  im.save(O/f'{name}.webp',quality=92,method=6); im.save(O/f'{name}.jpg',quality=94,subsampling=0,optimize=True)
-  im.resize((1600,800),L).save(O/'step-by-step-hero-1600.webp',quality=91,method=6)
- elif name=='step-by-step-thumbnail':
-  im.save(O/f'{name}.jpg',quality=94,subsampling=0,optimize=True); im.resize((600,856),L).save(O/'step-by-step-thumbnail-600.jpg',quality=92,subsampling=0,optimize=True)
- else: im.save(O/f'{name}.webp',quality=92,method=6)
-print('Rendered hero, responsive hero, thumbnail and 600px thumbnail.')
+
+def dashboard():
+    """Use the owner's actual dashboard, not the generated scene's UI."""
+    frame = subprocess.run(
+        [
+            "ffmpeg", "-loglevel", "error", "-ss", "2.8",
+            "-i", str(OUTPUT / "step-by-step-walkthrough.mp4"),
+            "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-",
+        ],
+        check=True, stdout=subprocess.PIPE,
+    ).stdout
+    app = Image.open(BytesIO(frame)).crop((210, 112, 1390, 872)).convert("RGBA")
+    # The video shows a rounded app window over blue desktop pixels. Remove
+    # only that exterior desktop, rather than bringing blue corners along.
+    app_mask = Image.new("L", app.size)
+    ImageDraw.Draw(app_mask).rounded_rectangle(
+        (0, 0, app.width - 1, app.height - 1), radius=31, fill=255
+    )
+    app.putalpha(app_mask)
+    # Contain the complete dashboard with equal top/bottom matting. Resizing
+    # both axes by the same factor preserves text and the app's proportions.
+    width, height = 1668, 1100
+    app = app.resize((width, round(width * app.height / app.width)), LANCZOS)
+    screen = Image.new("RGB", (width, height), (245, 244, 248))
+    ImageDraw.Draw(screen).rectangle(
+        (0, 0, round(width * 219 / 1180), height), fill=(255, 255, 255)
+    )
+    screen.paste(app, (0, (height - app.height) // 2), app)
+    return screen.convert("RGBA")
+
+
+def companion():
+    robot = Image.open(SOURCES / "step-by-step-figma-companion.png").convert("RGBA")
+    alpha = robot.getchannel("A")
+    draw = ImageDraw.Draw(alpha)
+    # Remove detached motion marks only, never repaint the supplied body.
+    for box in ((230, 50, 337, 182), (154, 126, 282, 237), (126, 228, 254, 312)):
+        draw.rectangle(box, fill=0)
+    binary = alpha.point(lambda value: 255 if value >= 90 else 0)
+    pixels = binary.load()
+    seen = {(650, 650)}
+    queue = deque(seen)
+    while queue:
+        x, y = queue.popleft()
+        for xx, yy in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if (0 <= xx < robot.width and 0 <= yy < robot.height
+                    and (xx, yy) not in seen and pixels[xx, yy]):
+                seen.add((xx, yy))
+                queue.append((xx, yy))
+    keep = Image.new("L", robot.size)
+    pixels = keep.load()
+    for x, y in seen:
+        pixels[x, y] = 255
+    alpha = ImageChops.multiply(alpha, keep.filter(ImageFilter.MaxFilter(5)))
+    robot.putalpha(alpha)
+    robot = robot.crop(alpha.getbbox())
+    return ImageEnhance.Color(robot).enhance(0.92)
+
+
+def ellipse(image, box, blur, opacity):
+    shadow = Image.new("RGBA", image.size)
+    ImageDraw.Draw(shadow).ellipse(
+        tuple(round(value * SCALE) for value in box), fill=(25, 19, 24, opacity)
+    )
+    image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(blur * SCALE)))
+
+
+def compose_scene():
+    photo = Image.open(SOURCES / "step-by-step-grok-scene.png").convert("RGB")
+    if photo.size != SOURCE_SIZE:
+        raise ValueError(f"Expected scene {SOURCE_SIZE}, got {photo.size}")
+    scene = photo.resize(tuple(value * SCALE for value in photo.size), LANCZOS).convert("RGBA")
+    screen = dashboard()
+    destination = tuple((x * SCALE, y * SCALE) for x, y in DISPLAY)
+    source = ((0, 0), (screen.width, 0), screen.size, (0, screen.height))
+    fitted = screen.transform(
+        scene.size, Image.Transform.PERSPECTIVE,
+        perspective_coefficients(destination, source),
+        resample=Image.Resampling.BICUBIC,
+    )
+    # Cover every old placeholder pixel while preserving the original bezel.
+    mask = Image.new("L", scene.size)
+    ImageDraw.Draw(mask).polygon(destination, fill=255)
+    fitted.putalpha(mask)
+    scene.alpha_composite(fitted)
+
+    robot = companion()
+    height = 110 * SCALE
+    robot = robot.resize((round(height * robot.width / robot.height), height), LANCZOS)
+    x = round(1111 * SCALE - robot.width / 2)
+    y = 140 * SCALE - robot.height
+    # Lid begins at y=132: feet overlap its front by eight pixels, wholly
+    # inside the black bezel and above all meaningful dashboard text.
+    ellipse(scene, (1081, 132, 1143, 145), 2.6, 90)
+    ellipse(scene, (1088, 137, 1107, 142), 0.8, 130)
+    ellipse(scene, (1114, 137, 1135, 142), 0.8, 130)
+    scene.alpha_composite(robot, (x, y))
+    return scene.convert("RGB")
+
+
+def portrait(scene, size):
+    """Keep the complete MacBook, with softly extended scene above and below.
+
+    The middle is one undistorted crop of the same finished hero. The blurred
+    regions are decorative extensions, not new scenery.
+    """
+    width, height = size
+    # Retains both edges of the laptop base (x=326..1430).
+    crop = scene.crop((250 * SCALE, 0, 1506 * SCALE, 1008 * SCALE))
+    sharp = crop.resize((width, round(width * crop.height / crop.width)), LANCZOS)
+    top = round((height - sharp.height) * 0.50)
+    bottom = height - top - sharp.height
+    # Extend only the outer bookshelf/table pixels, not the laptop itself:
+    # this avoids giant duplicated display/keyboard ghosts in the backdrop.
+    background = Image.new("RGB", size)
+    upper = sharp.crop((0, 0, width, 20)).resize(
+        (width, top + 24), Image.Resampling.BICUBIC
+    ).filter(ImageFilter.GaussianBlur(22))
+    lower = sharp.crop((0, sharp.height - 45, width, sharp.height)).resize(
+        (width, bottom + 60), Image.Resampling.BICUBIC
+    ).filter(ImageFilter.GaussianBlur(22))
+    background.paste(upper, (0, 0))
+    background.paste(lower, (0, top + sharp.height - 60))
+    # Feather only the unimportant bookshelf/table edges into the extension.
+    # The entire companion and device remain at full opacity.
+    alpha = Image.new("L", sharp.size, 255)
+    draw = ImageDraw.Draw(alpha)
+    feather_top = round(width * 0.020)
+    feather_bottom = round(width * 0.045)
+    for y in range(feather_top):
+        draw.line((0, y, width, y), fill=round(255 * y / feather_top))
+    for y in range(feather_bottom):
+        draw.line(
+            (0, sharp.height - 1 - y, width, sharp.height - 1 - y),
+            fill=round(255 * y / feather_bottom),
+        )
+    background.paste(sharp, (0, top), alpha)
+    return background
+
+
+def main():
+    scene = compose_scene()
+    # Match the supplied 16:9 scene, preserving all four original edges.
+    hero = scene.resize((2400, 1350), LANCZOS)
+    hero.save(OUTPUT / "step-by-step-hero.webp", quality=93, method=6)
+    hero.save(OUTPUT / "step-by-step-hero.jpg", quality=95, subsampling=0, optimize=True)
+    hero.resize((1600, 900), LANCZOS).save(
+        OUTPUT / "step-by-step-hero-1600.webp", quality=92, method=6
+    )
+    mobile = portrait(scene, (1200, 1392))
+    mobile.save(OUTPUT / "step-by-step-hero-mobile.webp", quality=93, method=6)
+    thumbnail = portrait(scene, (1200, 1712))
+    thumbnail.save(
+        OUTPUT / "step-by-step-thumbnail.jpg", quality=95, subsampling=0, optimize=True
+    )
+    thumbnail.resize((600, 856), LANCZOS).save(
+        OUTPUT / "step-by-step-thumbnail-600.jpg",
+        quality=93, subsampling=0, optimize=True,
+    )
+    print("Rendered six assets. Hero: 2400x1350 / 1600x900 (16:9).")
+
+
+if __name__ == "__main__":
+    main()
