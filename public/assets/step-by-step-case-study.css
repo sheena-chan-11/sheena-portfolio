@@ -4,13 +4,14 @@
   --step-purple: #4830e6;
   --step-muted: #5c5872;
   --step-pale: #f5f2fc;
+  --step-reading-width: 850px;
   color: var(--step-ink);
   font: 400 18px/1.7 Lato, sans-serif;
 }
 .step-case *, .step-case *::before, .step-case *::after { box-sizing: border-box; }
 .step-case img, .step-case video { max-width: 100%; }
 .step-case a { color: #4830e6; text-underline-offset: 3px; }
-.step-case a:focus-visible, .step-case video:focus-visible, .step-case summary:focus-visible {
+.step-case a:focus-visible, .step-case video:focus-visible {
   outline: 3px solid #4830e6;
   outline-offset: 4px;
 }
@@ -42,7 +43,7 @@
   letter-spacing: 0;
 }
 .step-case h1 { margin: 15px 0 22px; font-size: clamp(30px, 3vw, 38px); line-height: 1.18; font-weight: 700; }
-.step-intro-copy { max-width: 640px; margin: 0; color: #38334d; font-size: 20px; line-height: 1.65; }
+.step-intro-copy { margin: 0; color: #38334d; font-size: 20px; line-height: 1.65; }
 .step-project-facts { margin: 2px 0 0; padding: 0; display: grid; gap: 18px; }
 .step-project-facts div { border-left: 2px solid #d6cdf5; padding-left: 16px; }
 .step-project-facts dt { font: 700 14px/1.5 "PT Sans", sans-serif; letter-spacing: .04em; }
@@ -54,8 +55,13 @@
 .step-case h2 { margin: 0; font-size: clamp(25px, 2.4vw, 32px); line-height: 1.3; font-weight: 400; }
 .step-case h3 { margin: 0 0 10px; font-size: 20px; line-height: 1.35; font-weight: 700; }
 .step-case p { margin-top: 0; }
-.step-case .step-definition { max-width: 640px; margin: 20px 0 0; color: var(--step-muted); font-size: 14px; line-height: 1.65; }
-.step-lede { max-width: 850px; margin-bottom: 28px; }
+/* Keep narrative copy aligned without narrowing descriptions inside cards. */
+.step-case .step-shell > p,
+.step-case .step-question,
+.step-case .step-intro-copy,
+.step-case .step-definition { max-width: var(--step-reading-width); }
+.step-case .step-definition { margin: 20px 0 0; color: var(--step-muted); font-size: 14px; line-height: 1.65; }
+.step-lede { margin-bottom: 28px; }
 .step-question { margin: 24px 0 0; padding: 24px 28px; border-left: 3px solid var(--step-purple); background: #f1edfb; font: 700 clamp(20px, 2vw, 24px)/1.5 "PT Sans", sans-serif; }
 .step-research-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 30px 0 34px; }
 .step-research-count { padding: 20px 22px; background: #fff; border: 1px solid #e7e1f3; border-radius: 10px; }
@@ -82,21 +88,38 @@
 .step-storyboards figcaption strong { display: block; margin-bottom: 4px; font: 700 17px/1.4 "PT Sans", sans-serif; }
 .step-concept { display: grid; grid-template-columns: .75fr 1.25fr; align-items: center; gap: 40px; margin-top: 44px; }
 .step-concept p { font-size: 16px; line-height: 1.65; }
-.step-concept .step-spoiler { margin-bottom: 0; color: #5040a1; font-size: 14px; font-weight: 700; }
+.step-concept .step-spoiler {
+  width: fit-content;
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border: 1px solid #d9cff8;
+  border-left: 3px solid var(--step-purple);
+  border-radius: 0 8px 8px 0;
+  background: #eee8fc;
+  color: #49339a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.step-spoiler strong { display: block; margin-bottom: 3px; color: var(--step-purple); font: 700 11px/1.5 "PT Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .step-concept figure { margin: 0; padding: 12px; background: #faf8fd; border: 1px solid #e7e1f3; border-radius: 10px; }
 .step-concept img { display: block; width: 100%; height: auto; }
-.step-testing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 30px; }
+.step-testing-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 30px; }
 .step-testing-item { padding: 24px; border-radius: 10px; border: 1px solid #e7e1f3; background: white; }
 .step-testing-number { color: #6d55d7; font: 700 13px/1 "PT Sans", sans-serif; letter-spacing: .08em; }
+.step-testing-copy { max-width: var(--step-reading-width); }
 .step-testing-item h3 { margin-top: 12px; }
 .step-testing-item p { margin: 0; font-size: 16px; line-height: 1.6; }
-.step-test-comparison { margin-top: 26px; }
+.step-test-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.step-test-comparison figure { margin: 0; }
+.step-test-comparison figcaption { margin-bottom: 9px; color: #5040a1; font: 700 14px/1.4 "PT Sans", sans-serif; }
+.step-test-comparison a { display: block; border-radius: 8px; }
+.step-test-comparison img, .step-comparison-video { display: block; width: 100%; height: auto; border: 1px solid #e0d9ed; border-radius: 8px; }
+.step-test-comparison a:hover img { border-color: #6d55d7; }
 .step-video-wrap { overflow: hidden; border-radius: 12px; border: 1px solid #ddd6ed; background: #121224; box-shadow: 0 14px 40px #27205518; }
 .step-video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
 .step-prototype-meta { margin: 14px 0 0; color: var(--step-muted); font: 400 14px/1.6 "PT Sans", sans-serif; }
-.step-transcript { margin-top: 20px; padding: 17px 20px; border: 1px solid #e7e1f3; border-radius: 8px; font-size: 16px; }
-.step-transcript summary { cursor: pointer; font: 700 16px/1.5 "PT Sans", sans-serif; }
-.step-transcript p { margin: 12px 0 0; }
+.step-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .step-reflections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
 .step-reflection { padding: 24px; background: #fff; border: 1px solid #e7e1f3; border-radius: 10px; }
 .step-reflection h3 { font-size: 18px; }
@@ -126,9 +149,5 @@
   .step-project-facts { grid-template-columns: 1fr; }
   .step-research-counts { grid-template-columns: 1fr; }
 }
-.step-test-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.step-test-comparison figure { margin: 0; }
-.step-test-comparison figcaption { margin-bottom: 9px; color: #5040a1; font: 700 14px/1.4 "PT Sans", sans-serif; }
-.step-test-comparison img { display: block; width: 100%; height: auto; border: 1px solid #e0d9ed; border-radius: 8px; }
 .step-research-evidence { margin: 0 0 32px; }
 @media (max-width: 767px) { .step-test-comparison { grid-template-columns: 1fr; } }

@@ -106,7 +106,7 @@ class BaselineTests(unittest.TestCase):
             self.assertNotIn("height", cards[0].select_one("img").attrs)
             self.assertIn("Step by Step", cards[0].get_text())
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
-        for phrase in ("U.S. College Students", "Movement Breaks", "What testing changed"):
+        for phrase in ("U.S. College Students", "Movement Breaks", "We iterated on our design after 5 rounds of usability testing"):
             self.assertIn(phrase, soup.get_text())
         self.assertEqual(
             soup.h1.get_text(),
@@ -267,22 +267,51 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual((soup.select_one(".step-hero-art img")["width"], soup.select_one(".step-hero-art img")["height"]), ("2400", "1350"))
         self.assertTrue((ROOT.parent / "content/sources/step-by-step-grok-scene.png").is_file())
         text = soup.select_one("main").get_text(" ", strip=True)
-        for phrase in ("10 weeks", "26", "5 user interviews", "five rounds", "75%", "Product designer"):
+        for phrase in ("10 weeks", "26", "5 user interviews", "5 rounds", "75%", "Product designer"):
             self.assertIn(phrase, text)
         for obsolete in ("60%", "Team of 4", "Opportunity:", "MY CONTRIBUTION"):
             self.assertNotIn(obsolete, text)
         self.assertEqual(len(soup.select(".step-insight")), 5)
         self.assertEqual(len(soup.select(".step-testing-item")), 4)
+        for item in soup.select(".step-testing-item"):
+            figures = item.select(".step-test-comparison figure")
+            self.assertEqual(len(figures), 2)
+            for stage, figure in zip(("Before", "After"), figures):
+                self.assertTrue(figure.figcaption.get_text(strip=True).startswith(stage))
+                media = figure.select_one("img, video")
+                self.assertIsNotNone(media)
+                if media.name == "img":
+                    self.assertTrue(media.get("alt"))
+                    self.assertTrue((ROOT / urlsplit(figure.a["href"]).path.lstrip("/")).is_file())
+                else:
+                    self.assertTrue(media.has_attr("controls"))
+                    self.assertTrue(media.get("aria-label"))
+                    self.assertTrue((ROOT / urlsplit(media["poster"]).path.lstrip("/")).is_file())
+                    self.assertEqual([source["type"] for source in media.select("source")], ["video/webm", "video/mp4"])
         self.assertEqual(len(soup.select(".step-storyboards figure")), 2)
         self.assertEqual(len(soup.select(".step-reflection")), 3)
-        video = soup.select_one("video")
+        video = soup.select_one(".step-video-wrap video")
         self.assertTrue(video.has_attr("controls"))
         self.assertEqual([source["type"] for source in video.select("source")], ["video/webm", "video/mp4"])
-        self.assertTrue(soup.select_one(".step-transcript summary"))
+        self.assertIsNone(soup.select_one(".step-transcript, details"))
+        for description_id in video["aria-describedby"].split():
+            self.assertTrue(soup.select_one(f"#{description_id}").get_text(strip=True))
+        summary = soup.select_one("#step-video-summary")
+        self.assertIn("step-sr-only", summary["class"])
+        self.assertIn("Silent video summary:", summary.get_text())
+        self.assertIn("Together page", summary.get_text())
         self.assertIsNotNone(soup.select_one('a[href="https://claude.ai/artifact/AFtiFy5RMGZVCjZRev1MXD"]'))
         for element in soup.select("main img, main video source"):
             src = element.get("src", "")
             self.assertTrue((ROOT / urlsplit(src).path.lstrip("/")).is_file(), src)
+        for element in soup.select(".step-testing-item [src], .step-testing-item [href], .step-testing-item [poster]"):
+            for attribute in ("src", "href", "poster"):
+                value = element.get(attribute, "")
+                if not value.startswith("/assets/step-by-step-testing-"):
+                    continue
+                url = urlsplit(value)
+                digest = hashlib.sha256((ROOT / url.path.lstrip("/")).read_bytes()).hexdigest()[:12]
+                self.assertEqual(url.query, f"v={digest}")
         self.assertNotIn("coming soon", text.lower())
 
     def test_step_by_step_mockups_are_cache_versioned(self):
@@ -339,11 +368,11 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("I suggested using FigJam AI", synthesis.get_text())
         self.assertIn("step-insights", synthesis.find_next_sibling()["class"])
         expected_sources = [
-            ["Ethnographic Studies", "Interview"],
-            ["Ethnographic Studies", "Interview"],
-            ["Ethnographic Studies", "Survey", "Interview"],
+            ["Ethnography", "Interview"],
+            ["Ethnography", "Interview"],
+            ["Ethnography", "Survey", "Interview"],
             ["Desk Research", "Interview"],
-            ["Ethnographic Studies", "Survey"],
+            ["Ethnography", "Survey"],
         ]
         findings = research.select(".step-insight")
         for number, (finding, sources) in enumerate(zip(findings, expected_sources), 1):
@@ -378,6 +407,36 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("height: auto", css.split(".step-hero-art img {", 1)[1].split("}", 1)[0])
         self.assertNotIn("min(64vw, 660px)", css)
         self.assertNotIn("max-height: 610px", css)
+
+    def test_step_by_step_reading_measure_and_copy_polish(self):
+        soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
+        text = soup.select_one("main").get_text(" ", strip=True)
+        self.assertNotIn("Ethnographic Studies", text)
+        self.assertEqual(soup.select_one(".step-research-count span").get_text(), "of ethnography")
+        testing = soup.select_one("#step-testing").find_parent("section")
+        self.assertEqual(
+            testing.h2.get_text(),
+            "We iterated on our design after 5 rounds of usability testing",
+        )
+        self.assertIsNone(testing.select_one(".step-lede"))
+        self.assertNotIn("Across five rounds", text)
+        self.assertNotIn("Read the walkthrough", text)
+        self.assertEqual(soup.select_one(".step-spoiler strong").get_text(), "Spoiler alert:")
+        css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        self.assertIn("--step-reading-width: 850px;", css)
+        self.assertIn(
+            ".step-case .step-shell > p,\n.step-case .step-question,\n"
+            ".step-case .step-intro-copy,\n.step-case .step-definition "
+            "{ max-width: var(--step-reading-width); }",
+            css,
+        )
+        for selector in (".step-insight p", ".step-testing-item p", ".step-reflection p"):
+            self.assertNotIn("max-width", css.split(f"{selector} {{", 1)[1].split("}", 1)[0])
+        spoiler_style = css.split(".step-concept .step-spoiler {", 1)[1].split("}", 1)[0]
+        self.assertIn("border-left: 3px solid var(--step-purple)", spoiler_style)
+        self.assertIn("background: #eee8fc", spoiler_style)
+        self.assertIn(".step-sr-only { position: absolute;", css)
+        self.assertNotIn(".step-transcript", css)
 
     def test_womens_wilderness_revised_case_study(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")

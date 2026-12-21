@@ -138,6 +138,14 @@ The Figma frame cites Yu (2025) and O’Dolan et al. (2018) but provides no full
 Slides 11–14 and the linked Claude artifact still need to be investigated for recording assets or additional text; no recording has yet been retrieved in this note version.
 
 FOLLOW-UP ACCESS CHECKS
+Update, December 21, 2026: the current public Portfolio canvas now has four
+additional before/after comparison frames, nodes 15:572, 15:613, 15:642 and
+15:666. All four can be used without access to the separately linked Slides.
+The earlier note that only the widget comparison was available is obsolete.
+Source image hashes and the companion video provenance are recorded in
+IMAGE_CREDITS.md. The reminder's revised screen is the actual animation from
+node 15:655; its original cover is a blank desktop, so the site's poster is
+an unaltered frame extracted at four seconds.
 Linked Slides file “Final Presentation” is login-gated. Both /slides/uVm1dAXD2eUgDJezuMhcGx and /deck/uVm1dAXD2eUgDJezuMhcGx show “Sign up or log in to view ‘Final Presentation’.” Cannot verify or retrieve slides 11–14 or the requested recordings without owner-provided access/export. No additional slide text or recordings should be invented.
 The Claude artifact URL above was verified working publicly; page title “Step by Step – Together prototype”. It is suitable for an external prototype CTA. Functional prototype iframe HTML downloaded to /tmp/step-by-step-prototype.html; no clone/modification made.
 

@@ -1,5 +1,31 @@
 # Step by Step project media
 
+## Usability testing comparisons
+
+The four before-and-after comparisons use the owner's Figma Portfolio file
+(`necrd3Llt0N1FxG9Sh56Au`), Page 1, frames 15:572, 15:613, 15:642 and
+15:666. The original viewer image-resource hashes, in before / after order,
+are:
+
+* Settings: `86a06dd198072b534a63e97743b05e11cb5f7d08` /
+  `261d05774c2a6d3805f594e52da10c70d50ba624`.
+* Widget: `54bfc125e185e1773e47a7c4599b2f89c84e9f7a` /
+  `25f4b102bdef81311e2297fff5fd8b8d26945cdf`.
+* Reminder before: `2bd98ad1b4798d3271494de85e8b3c0a6afda685`.
+* Community: `744ae4930feb664910c540d65214ff0e4919bebf` /
+  `0ce0f48c171c8fb397df2c4a3c243b0b5d38541d`.
+
+These source screens are converted to WebP; the largest is resized to 2400
+pixels wide. The widget pair and original reminder are shown as labeled
+top-right details, with their full screens linked. Some Figma images are
+covers for recorded prototypes. The revised reminder is the owner's
+original Figma prototype video (node 15:655, video hash
+`bd59168831f153c48ea01f99dd9aa1daa39b9936`), re-encoded to WebM and MP4
+for playback; its poster is a frame from four seconds into that recording.
+No screen or companion has been redrawn.
+
+## Hero and walkthrough
+
 The full-width hero and project thumbnail are illustrative composites, not a
 photograph of a deployed product. Their library, MacBook, lamp and book scene
 is the owner's supplied generated image, `Grok Image 2026-12-06 at 11.26.42.png`,
