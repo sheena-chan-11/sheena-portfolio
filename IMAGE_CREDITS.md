@@ -2,13 +2,20 @@
 
 ## Research methods illustration
 
-The three evidence thumbnails are lossless WebP crops of the owner's uploaded
-reference screenshot, archived as
-`content/sources/step-by-step-research-reference.png` (2130×744). Crop boxes
-are interviews `(1790,39,2062,208)`, ethnography `(482,38,710,208)`, and
-survey `(1234,38,1389,208)`. The labels and layout are live HTML and CSS,
-using the project's reported 5 interviews, 6 hours of ethnography, and 26
-survey participants.
+The interview and survey thumbnails are lossless WebP crops of the owner's
+uploaded reference screenshot, archived as
+`content/sources/step-by-step-research-reference.png` (2130×744). Their crop
+boxes are `(1790,39,2062,208)` and `(1234,38,1389,208)` respectively.
+
+The ethnography thumbnail uses the original 1999×1500 observation photo
+from the owner's Figma file (image hash
+`ce724f6cff7733e44052b3b58ea427caad1c633c`), rather than a small screenshot
+crop. It is the same photo visible in the supplied `Group 22.png` reference.
+The original JPEG is archived at
+`content/sources/step-by-step-ethnography-original.jpg`; the site uses a
+1200×900 WebP conversion. The labels and layout are live HTML and CSS, using
+the project's reported 5 interviews, 6 hours of ethnography, and 26 survey
+participants.
 
 Two decorative companions are cropped from the original Figma pose sheet,
 archived as `content/sources/step-by-step-figma-companion-poses.png`;
@@ -56,12 +63,14 @@ inside the existing display without changing its proportions; only the blue
 desktop exterior to its rounded window is masked. The screen is mapped to
 the existing display's four corners, retaining the original MacBook bezel.
 
-The high-resolution seated companion is the owner's Figma asset,
-`content/sources/step-by-step-figma-companion.png`. Its detached motion marks
-and isolated export specks are removed; its body is otherwise unchanged
-apart from restrained desaturation. Small contact shadows seat its feet on
-the original upper bezel, above the dashboard. Mobile (1200×1392) keeps its
-existing softly blurred bookshelf/table edge extensions.
+The companion seated on the laptop is the owner's photographed handmade clay
+model, supplied as `IMG_0769 1.png` and archived at
+`content/sources/step-by-step-physical-companion-photo.png`. Its background
+is isolated using the accompanying mask; its color and proportions are
+unchanged. Small contact shadows seat its feet on the original upper bezel,
+above the dashboard. The illustrated companion within the dashboard remains
+part of the original interface. Mobile (1200×1392) keeps its existing softly
+blurred bookshelf/table edge extensions.
 
 The thumbnail (1200×1712 / 600×856) uses the same completed scene and keeps
 the complete laptop and companion at their existing scale and position.

@@ -5,12 +5,11 @@ and the owner's physical companion is seated on the existing upper bezel.
 All coordinates below refer to the original 1792 x 1008 scene.
 """
 
-from collections import deque
 from io import BytesIO
 from pathlib import Path
 import subprocess
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "content/sources"
@@ -74,31 +73,24 @@ def dashboard():
 
 
 def companion():
-    robot = Image.open(SOURCES / "step-by-step-figma-companion.png").convert("RGBA")
-    alpha = robot.getchannel("A")
-    draw = ImageDraw.Draw(alpha)
-    # Remove detached motion marks only, never repaint the supplied body.
-    for box in ((230, 50, 337, 182), (154, 126, 282, 237), (126, 228, 254, 312)):
-        draw.rectangle(box, fill=0)
-    binary = alpha.point(lambda value: 255 if value >= 90 else 0)
-    pixels = binary.load()
-    seen = {(650, 650)}
-    queue = deque(seen)
-    while queue:
-        x, y = queue.popleft()
-        for xx, yy in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
-            if (0 <= xx < robot.width and 0 <= yy < robot.height
-                    and (xx, yy) not in seen and pixels[xx, yy]):
-                seen.add((xx, yy))
-                queue.append((xx, yy))
-    keep = Image.new("L", robot.size)
-    pixels = keep.load()
-    for x, y in seen:
-        pixels[x, y] = 255
-    alpha = ImageChops.multiply(alpha, keep.filter(ImageFilter.MaxFilter(5)))
+    """Cut out the exact photographed clay figure; never synthesize its body.
+
+    The reviewed, subpixel-antialiased mask is registered to the unmodified
+    owner-supplied photograph. It excludes the dark tabletop, including the
+    little concavity below the right headphone and the gap between the feet.
+    Keeping the mask separate makes the extraction reusable and preserves
+    every original photographic RGB pixel (including handmade clay texture).
+    """
+    robot = Image.open(
+        SOURCES / "step-by-step-physical-companion-photo.png"
+    ).convert("RGBA")
+    alpha = Image.open(
+        SOURCES / "step-by-step-physical-companion-mask.png"
+    ).convert("L")
+    if robot.size != (527, 693) or alpha.size != robot.size:
+        raise ValueError("Physical companion mask must match the 527x693 photo")
     robot.putalpha(alpha)
-    robot = robot.crop(alpha.getbbox())
-    return ImageEnhance.Color(robot).enhance(0.92)
+    return robot.crop(alpha.getbbox())
 
 
 def ellipse(image, box, blur, opacity):
@@ -133,11 +125,13 @@ def compose_scene():
     robot = robot.resize((round(height * robot.width / robot.height), height), LANCZOS)
     x = round(1111 * SCALE - robot.width / 2)
     y = 140 * SCALE - robot.height
-    # Lid begins at y=132: feet overlap its front by eight pixels, wholly
-    # inside the black bezel and above all meaningful dashboard text.
-    ellipse(scene, (1081, 132, 1143, 145), 2.6, 90)
-    ellipse(scene, (1088, 137, 1107, 142), 0.8, 130)
-    ellipse(scene, (1114, 137, 1135, 142), 0.8, 130)
+    # The seated gray clay body meets the lid at y=132. The photograph's
+    # naturally unequal feet hang down over the front by about 8px / 5px,
+    # wholly inside the black bezel and above the actual dashboard. Shadows
+    # follow those feet, rather than the former illustration's silhouette.
+    ellipse(scene, (1087, 131, 1146, 143), 2.0, 70)
+    ellipse(scene, (1092, 137, 1114, 142), 0.8, 110)
+    ellipse(scene, (1120, 134, 1144, 139), 0.8, 110)
     scene.alpha_composite(robot, (x, y))
     return scene.convert("RGB")
 

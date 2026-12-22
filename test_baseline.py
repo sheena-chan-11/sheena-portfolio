@@ -274,6 +274,20 @@ class BaselineTests(unittest.TestCase):
             self.assertNotIn(obsolete, text)
         self.assertEqual(len(soup.select(".step-insight")), 5)
         self.assertEqual(len(soup.select(".step-testing-item")), 4)
+        testing_copy = soup.select(".step-testing-copy")
+        self.assertEqual(
+            [block.h3.get_text() for block in testing_copy],
+            ["Make setup easier", "Give the screen space back", "Make the notification more engaging", "Clarify the social features"],
+        )
+        self.assertEqual(
+            [block.p.get_text() for block in testing_copy],
+            [
+                "Many participants found the customizable settings confusing, so we clarified the terminology and simplified the setup process.",
+                "Some participants said the widget took up too much space. I redesigned it as a compact menu-bar countdown that stays available without covering the work area.",
+                "Some participants might ignore static, generic notifications over time, so we animated the companion and let it move with them during breaks.",
+                "Many participants were confused while adding friends and thought the Community page was a social media app. We renamed features and wrote clearer descriptions.",
+            ],
+        )
         for item in soup.select(".step-testing-item"):
             figures = item.select(".step-test-comparison figure")
             self.assertEqual(len(figures), 2)
@@ -320,12 +334,24 @@ class BaselineTests(unittest.TestCase):
             soup = BeautifulSoup((ROOT / name).read_text(), "html.parser")
             selector = ".step-hero-art img, .step-hero-art source" if name.startswith("project/") else ".step-card > img.project-img"
             for image in soup.select(selector):
+                if image.name == "img":
+                    self.assertIn("handmade purple companion", image["alt"])
                 urls = [image.get("src", "")]
                 urls += [part.strip().split()[0] for part in image.get("srcset", "").split(",") if part.strip()]
                 for url in filter(None, urls):
                     parsed = urlsplit(url)
                     version = hashlib.sha256((ROOT / parsed.path.lstrip("/")).read_bytes()).hexdigest()[:12]
                     self.assertEqual(parsed.query, f"v={version}", url)
+
+    def test_step_by_step_physical_companion_sources(self):
+        manifest = json.loads((ROOT.parent / "content/sources/step-by-step-physical-companion.json").read_text())
+        files = manifest["files"]
+        self.assertEqual(files["step-by-step-physical-companion-photo.png"]["sha256"], "5349315341a57ac16e16c7f01ad518394c5edbe7f2ab7b428b2ecfed014542ea")
+        for item in files.values():
+            self.assertEqual(hashlib.sha256((ROOT.parent / item["path"]).read_bytes()).hexdigest(), item["sha256"])
+        renderer = (ROOT.parent / "tools/render_step_library_mockup.py").read_text()
+        self.assertIn("step-by-step-physical-companion-photo.png", renderer)
+        self.assertIn("step-by-step-physical-companion-mask.png", renderer)
 
     def test_step_by_step_revised_copy_and_research_structure(self):
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
@@ -419,6 +445,10 @@ class BaselineTests(unittest.TestCase):
             [("5", "user interviews"), ("6 hours", "of ethnography"), ("26", "survey participants")],
         )
         self.assertTrue((ROOT.parent / "content/sources/step-by-step-research-reference.png").is_file())
+        observation = ROOT.parent / "content/sources/step-by-step-ethnography-original.jpg"
+        self.assertEqual(hashlib.sha256(observation.read_bytes()).hexdigest(), "84a18b094a28f7a3795fe9408316046818960b4986a2c286b347a3d3371dd8c6")
+        photo = soup.select_one(".step-research-count--ethnography .step-research-thumbnail")
+        self.assertEqual((photo["width"], photo["height"]), ("1200", "900"))
         self.assertEqual(len(soup.select(".step-research-thumbnail")), 3)
         self.assertEqual(len(soup.select(".step-research-companion")), 3)
         for image in soup.select(".step-research-counts img"):
@@ -438,9 +468,10 @@ class BaselineTests(unittest.TestCase):
         css = (ROOT / "assets/step-by-step-case-study.css").read_text()
         group_style = css.split(".step-testing-grid {", 1)[1].split("}", 1)[0]
         item_style = css.split(".step-testing-item {", 1)[1].split("}", 1)[0]
-        self.assertIn("border:", group_style)
+        self.assertNotIn("border:", group_style)
         self.assertNotIn("border:", item_style)
-        self.assertIn(".step-testing-item + .step-testing-item", css)
+        divider_style = css.split(".step-testing-item + .step-testing-item {", 1)[1].split("}", 1)[0]
+        self.assertIn("border-top:", divider_style)
         self.assertIn("--step-reading-width: 850px;", css)
         self.assertIn(
             ".step-case .step-shell > p,\n.step-case .step-question,\n"

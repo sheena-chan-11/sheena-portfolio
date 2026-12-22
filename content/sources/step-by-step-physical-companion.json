@@ -1,0 +1,72 @@
+{
+  "description": "The owner-supplied photograph of the actual handmade clay companion, isolated for placement on the library laptop bezel. This is a physical photographed object, not the Figma illustration or a regenerated figure.",
+  "original_upload": "/tmp/shelley-uploads/IMG_0769 1.png",
+  "source_preservation": "The archived photo is byte-for-byte identical to the upload. Its tabletop, laptop corner and decorative border are not used in the composite.",
+  "files": {
+    "step-by-step-physical-companion-photo.png": {
+      "path": "content/sources/step-by-step-physical-companion-photo.png",
+      "sha256": "5349315341a57ac16e16c7f01ad518394c5edbe7f2ab7b428b2ecfed014542ea",
+      "dimensions": [
+        527,
+        693
+      ]
+    },
+    "step-by-step-physical-companion-mask.png": {
+      "path": "content/sources/step-by-step-physical-companion-mask.png",
+      "sha256": "3c03a4f5ee09d2b16e3b933c724bba14010ef5dcc1d6a8a2db8a3fc2dcabbcbf",
+      "dimensions": [
+        527,
+        693
+      ]
+    },
+    "step-by-step-physical-companion-cutout.png": {
+      "path": "content/sources/step-by-step-physical-companion-cutout.png",
+      "sha256": "80f19f4d7719fb71c0ea5e786f8eb8b6d4f78fef7938017cc58605936d497b7d",
+      "dimensions": [
+        234,
+        328
+      ]
+    }
+  },
+  "mask": {
+    "registration": "527x693 grayscale alpha, exactly aligned with the unmodified photograph",
+    "crop_bbox": [
+      150,
+      189,
+      384,
+      517
+    ],
+    "extraction": "Foreground/background segmentation with manually reviewed local background and foreground refinements; retains both headphone cups, arms, hands, gray knees and rounded feet. Explicitly excludes the tabletop concavity under the right headphone and the dark gap between the feet.",
+    "edge_cleanup": "Largest connected external silhouette; 0.58 source-pixel contour simplification, rasterized at 4x, approximately 0.5px inward cleanup and subpixel antialiasing. No background slivers or detached tabletop specks.",
+    "pixel_integrity": "Only alpha is changed. RGB is copied directly from the original photograph; no repainting, synthetic anatomy, recoloring, stretching, or generated content.",
+    "cutout": "The companion-cutout PNG is the original photo with this mask applied, cropped to the mask bounding box. It is a reusable preview/input; the scene renderer derives the identical cutout from the original photo and mask."
+  },
+  "placement": {
+    "renderer": "tools/render_step_library_mockup.py",
+    "source_scene": "content/sources/step-by-step-grok-scene.png",
+    "coordinates": "Unscaled 1792x1008 scene",
+    "uniform_height": 110,
+    "center_x": 1111,
+    "lowest_foot_y": 140,
+    "contact": "Seated gray body meets the existing upper bezel near y=132; the photographed feet overlap its front by approximately 8px and 5px. Three restrained blurred ellipses create contact shadows on the bezel.",
+    "preserved": "The genuine dashboard, including its smaller illustrated companion, all scene pixels outside the bezel-companion region, complete laptop, original scenery, and thumbnail bookshelf/desk extension are unchanged."
+  },
+  "reproduction": ".venv/bin/python tools/render_step_library_mockup.py",
+  "verification": {
+    "render_rerun": "All six outputs were byte-identical after a second render.",
+    "unchanged_raw_scene_outside_2x_bbox": [
+      2138,
+      60,
+      2305,
+      295
+    ],
+    "unchanged_thumbnail_outside_bbox": [
+      780,
+      400,
+      864,
+      515
+    ],
+    "preview_scales": "1440px browser desktop hero, 390px browser mobile hero, 250px actual phone-card thumbnail, 390px thumbnail image and enlarged bezel detail.",
+    "output_dimensions": "Existing 2400x1350 WebP/JPEG, 1600x900 WebP, 1200x1392 mobile WebP, 1200x1712 and 600x856 thumbnail JPEGs."
+  }
+}
