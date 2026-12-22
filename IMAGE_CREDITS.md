@@ -31,7 +31,7 @@ are:
 * Widget: `54bfc125e185e1773e47a7c4599b2f89c84e9f7a` /
   `25f4b102bdef81311e2297fff5fd8b8d26945cdf`.
 * Reminder before: `2bd98ad1b4798d3271494de85e8b3c0a6afda685`.
-* Community: `744ae4930feb664910c540d65214ff0e4919bebf` /
+* Community (archived, no longer displayed): `744ae4930feb664910c540d65214ff0e4919bebf` /
   `0ce0f48c171c8fb397df2c4a3c243b0b5d38541d`.
 
 These source screens are converted to WebP; the largest is resized to 2400
@@ -42,20 +42,20 @@ prototype video (node 15:655, video hash
 `bd59168831f153c48ea01f99dd9aa1daa39b9936`), re-encoded to WebM and MP4
 for playback; its poster is a frame from four seconds into that recording.
 
-The after recordings for settings, the menu-bar timer and Together are the
+The displayed after recordings for settings and the menu-bar timer are the
 owner's silent uploads, archived in `content/sources` as
-`step-by-step-feedback-01-v2-original.mp4`,
-`step-by-step-feedback-02-v2-original.mp4` and
-`step-by-step-feedback-04-original.mp4`. Each is provided in browser-ready
-WebM and MP4 formats. The settings recording removes only black side bars.
+`step-by-step-feedback-01-v2-original.mp4`
+and `step-by-step-feedback-02-v2-original.mp4`. Each is provided in
+browser-ready WebM and MP4 formats. The settings recording removes only black side bars.
 The timer recording crops the top-right desktop area to match the before
 image. Its paused poster adds a purple arrow pointing to the countdown; the
 recording itself is unannotated.
 
-Earlier recordings and the annotated still remain available for reference.
+Earlier recordings, including `step-by-step-feedback-04-original.mp4` for the
+removed Together comparison, and the annotated still remain available for reference.
 Regenerate the current settings and timer recordings with
 `tools/render_step_feedback_videos_v2.sh`; `tools/render_step_feedback_videos.sh`
-regenerates the earlier recordings and current Together recording.
+regenerates the earlier recordings and archived Together recording.
 No screen or companion has been redrawn.
 
 ## Hero and walkthrough

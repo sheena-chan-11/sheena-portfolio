@@ -274,11 +274,11 @@ class BaselineTests(unittest.TestCase):
         for obsolete in ("60%", "Opportunity:", "MY CONTRIBUTION"):
             self.assertNotIn(obsolete, text)
         self.assertEqual(len(soup.select(".step-insight")), 5)
-        self.assertEqual(len(soup.select(".step-testing-item")), 4)
+        self.assertEqual(len(soup.select(".step-testing-item")), 3)
         testing_copy = soup.select(".step-testing-copy")
         self.assertEqual(
             [block.h3.get_text() for block in testing_copy],
-            ["Make setup easier", "Give the screen space back", "Make the notification more engaging", "Clarify the social features"],
+            ["Make setup easier", "Give the screen space back", "Make the notification more engaging"],
         )
         self.assertEqual(
             [block.p.get_text() for block in testing_copy],
@@ -286,7 +286,6 @@ class BaselineTests(unittest.TestCase):
                 "Many participants found the customizable settings confusing, so we clarified the terminology and simplified the setup process.",
                 "Some participants said the widget took up too much space. I redesigned it as a compact menu-bar countdown that stays available without covering the work area.",
                 "Some participants might ignore static, generic notifications over time, so we animated the companion and let it move with them during breaks.",
-                "Many participants were confused while adding friends and thought the Community page was a social media app. We renamed features and wrote clearer descriptions.",
             ],
         )
         for item in soup.select(".step-testing-item"):
@@ -315,7 +314,7 @@ class BaselineTests(unittest.TestCase):
                 [urlsplit(source["src"]).path for source in video.select("source")],
                 [f"/assets/step-by-step-testing-{number:02}-after{version}.webm", f"/assets/step-by-step-testing-{number:02}-after{version}.mp4"],
             )
-            if number in (1, 2, 4):
+            if number in (1, 2):
                 description = soup.select_one(f'#{video["aria-describedby"]}')
                 self.assertIn("step-sr-only", description["class"])
                 self.assertTrue(description.get_text(strip=True))
@@ -425,7 +424,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(synthesis.get_text(), "Five takeaways shaped the direction of our design:")
         self.assertIn("step-insights", synthesis.find_next_sibling()["class"])
         expected_sources = [
-            ["Ethnography", "Interview"],
+            ["Interview"],
             ["Ethnography", "Interview"],
             ["Survey", "Interview"],
             ["Desk Research", "Interview"],
@@ -520,7 +519,9 @@ class BaselineTests(unittest.TestCase):
             "We iterated on our design after 5 rounds of usability testing",
         )
         self.assertIsNone(testing.select_one(".step-lede"))
-        self.assertEqual(len(testing.select(".step-testing-grid > .step-testing-item")), 4)
+        self.assertEqual(len(testing.select(".step-testing-grid > .step-testing-item")), 3)
+        self.assertNotIn("04 / COMMUNITY", testing.get_text())
+        self.assertNotIn("Clarify the social features", testing.get_text())
         self.assertNotIn("Across five rounds", text)
         self.assertNotIn("Read the walkthrough", text)
         self.assertEqual(soup.select_one(".step-spoiler strong").get_text(), "Spoiler alert:")
