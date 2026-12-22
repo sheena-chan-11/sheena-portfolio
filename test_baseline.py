@@ -310,9 +310,10 @@ class BaselineTests(unittest.TestCase):
             video = item.select(".step-test-comparison figure")[1].select_one("video")
             self.assertIsNotNone(video)
             self.assertNotIn("autoplay", video.attrs)
+            version = "-v2" if number in (1, 2) else ""
             self.assertEqual(
                 [urlsplit(source["src"]).path for source in video.select("source")],
-                [f"/assets/step-by-step-testing-{number:02}-after.webm", f"/assets/step-by-step-testing-{number:02}-after.mp4"],
+                [f"/assets/step-by-step-testing-{number:02}-after{version}.webm", f"/assets/step-by-step-testing-{number:02}-after{version}.mp4"],
             )
             if number in (1, 2, 4):
                 description = soup.select_one(f'#{video["aria-describedby"]}')
@@ -321,9 +322,12 @@ class BaselineTests(unittest.TestCase):
         countdown_after = soup.select(".step-testing-item")[1].select(".step-test-comparison figure")[1]
         self.assertEqual(
             urlsplit(countdown_after.video["poster"]).path,
-            "/assets/step-by-step-testing-02-after-poster.webp",
+            "/assets/step-by-step-testing-02-after-v2-poster.webp",
         )
+        self.assertEqual((countdown_after.video["width"], countdown_after.video["height"]), ("896", "552"))
         self.assertIn("menu", countdown_after.video["aria-label"].lower())
+        self.assertIn("saved", soup.select_one("#step-testing-01-summary").get_text().lower())
+        self.assertIn("10 minutes", soup.select_one("#step-testing-02-summary").get_text())
         self.assertEqual(soup.select(".step-testing-item")[1].select("figure")[0].figcaption.contents[-1], "Moveable desktop widget")
         self.assertEqual(soup.select(".step-testing-item")[2].select("figure")[1].figcaption.contents[-1], "Attention-grabbing notifications")
         self.assertEqual(len(soup.select(".step-storyboards figure")), 2)

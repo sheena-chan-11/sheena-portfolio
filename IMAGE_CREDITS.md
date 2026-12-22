@@ -43,14 +43,19 @@ prototype video (node 15:655, video hash
 for playback; its poster is a frame from four seconds into that recording.
 
 The after recordings for settings, the menu-bar timer and Together are the
-owner's three silent uploads, archived in `content/sources` as
-`step-by-step-feedback-01-original.mp4`, `step-by-step-feedback-02-original.mp4`
-and `step-by-step-feedback-04-original.mp4`. Each is provided in browser-ready
-WebM and MP4 formats. The timer's paused poster adds a purple arrow pointing
-to the countdown; the recording itself is unannotated. The previous annotated
-still and `tools/annotate_step_menu_timer.py` remain available for reference.
-The current video variants and posters can be regenerated with
-`tools/render_step_feedback_videos.sh`.
+owner's silent uploads, archived in `content/sources` as
+`step-by-step-feedback-01-v2-original.mp4`,
+`step-by-step-feedback-02-v2-original.mp4` and
+`step-by-step-feedback-04-original.mp4`. Each is provided in browser-ready
+WebM and MP4 formats. The settings recording removes only black side bars.
+The timer recording crops the top-right desktop area to match the before
+image. Its paused poster adds a purple arrow pointing to the countdown; the
+recording itself is unannotated.
+
+Earlier recordings and the annotated still remain available for reference.
+Regenerate the current settings and timer recordings with
+`tools/render_step_feedback_videos_v2.sh`; `tools/render_step_feedback_videos.sh`
+regenerates the earlier recordings and current Together recording.
 No screen or companion has been redrawn.
 
 ## Hero and walkthrough
