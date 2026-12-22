@@ -151,8 +151,7 @@
 .step-test-comparison img, .step-comparison-video { display: block; width: 100%; height: auto; border: 1px solid #e0d9ed; border-radius: 8px; }
 .step-test-comparison a:hover img { border-color: #6d55d7; }
 .step-video-wrap { overflow: hidden; border-radius: 12px; border: 1px solid #ddd6ed; background: #121224; box-shadow: 0 14px 40px #27205518; }
-.step-video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
-.step-prototype-meta { margin: 14px 0 0; color: var(--step-muted); font: 400 14px/1.6 "PT Sans", sans-serif; }
+.step-video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .step-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .step-reflections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
 .step-reflection { padding: 24px; background: #fff; border: 1px solid #e7e1f3; border-radius: 10px; }

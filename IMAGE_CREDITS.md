@@ -100,16 +100,22 @@ never stretched.
 Regenerate all six images with `tools/render_step_library_mockup.py`
 (requires Pillow and ffmpeg; no network access or obsolete scene assets).
 
-The walkthrough and its 3-second poster use the owner-provided
-`Final-StepbyStep-walkthrough-45s.mp4`; the WebM is a browser-compatible
-re-encode. The three storyboard and companion-sketch images are optimized
-WebP conversions of the owner's `scenario1.png`, `scenario2.png`, and
-`companion_widget1.png` uploads.
+The original 45-second walkthrough remains as the hero-composition source.
+The current silent walkthrough uses the owner's
+`step-by-step-complete-prototype.mp4`, archived byte-for-byte at
+`content/sources/step-by-step-refined-prototype-original.mp4`. Its WebM and
+MP4 variants and 20-second poster can be regenerated with
+`tools/render_step_refined_prototype.sh`. The footage retains a legacy
+Together sidebar label, but does not demonstrate that feature.
+
+The three storyboard and companion-sketch images are optimized WebP conversions
+of the owner's `scenario1.png`, `scenario2.png`, and `companion_widget1.png`
+uploads.
 
 The affinity map and before/after screenshots are from the owner's Figma frame
 (document and asset hashes documented in `content/sources/step-by-step-figma-notes.txt`).
-The original before-widget screenshot was cropped to the upper-right desktop;
-the after screenshot retains the original Figma crop. The case study labels
+The original before-widget screenshot and revised recording show the
+upper-right desktop. The case study labels
 concept sketches and prototype visuals rather than implying a launched product.
 
 ## Small Angel Rescue original homepage

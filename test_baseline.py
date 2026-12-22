@@ -334,14 +334,34 @@ class BaselineTests(unittest.TestCase):
         video = soup.select_one(".step-video-wrap video")
         self.assertTrue(video.has_attr("controls"))
         self.assertEqual([source["type"] for source in video.select("source")], ["video/webm", "video/mp4"])
+        self.assertEqual(
+            [urlsplit(source["src"]).path for source in video.select("source")],
+            ["/assets/step-by-step-refined-prototype.webm", "/assets/step-by-step-refined-prototype.mp4"],
+        )
+        self.assertEqual(urlsplit(video["poster"]).path, "/assets/step-by-step-refined-prototype-poster.webp")
+        self.assertEqual((video["width"], video["height"]), ("1920", "1080"))
+        self.assertEqual(soup.select_one("#step-prototype").get_text(), "Our Refined Solution")
+        prototype = soup.select_one("#step-prototype").find_parent("section")
+        self.assertEqual(
+            prototype.select_one(".step-lede").get_text(),
+            "The focus timer and animated companion remind students to take movement breaks that can refresh their minds and relax their bodies.",
+        )
+        self.assertNotIn("Together", prototype.get_text())
+        self.assertNotIn("encouragement from friends", prototype.get_text().lower())
+        self.assertIsNone(prototype.select_one(".step-prototype-meta, #step-video-description"))
+        self.assertNotIn("Silent prototype walkthrough", prototype.get_text())
+        for value in [video["poster"], *(source["src"] for source in video.select("source"))]:
+            url = urlsplit(value)
+            digest = hashlib.sha256((ROOT / url.path.lstrip("/")).read_bytes()).hexdigest()[:12]
+            self.assertEqual(url.query, f"v={digest}")
         self.assertIsNone(soup.select_one(".step-transcript, details"))
         for description_id in video["aria-describedby"].split():
             self.assertTrue(soup.select_one(f"#{description_id}").get_text(strip=True))
         summary = soup.select_one("#step-video-summary")
         self.assertIn("step-sr-only", summary["class"])
         self.assertIn("Silent video summary:", summary.get_text())
-        self.assertIn("Together page", summary.get_text())
-        self.assertIsNotNone(soup.select_one('a[href="https://claude.ai/artifact/AFtiFy5RMGZVCjZRev1MXD"]'))
+        self.assertIn("movement break", summary.get_text())
+        self.assertIsNone(soup.select_one('a[href="https://claude.ai/artifact/AFtiFy5RMGZVCjZRev1MXD"]'))
         for element in soup.select("main img, main video source"):
             src = element.get("src", "")
             self.assertTrue((ROOT / urlsplit(src).path.lstrip("/")).is_file(), src)
