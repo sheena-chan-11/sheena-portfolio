@@ -2,6 +2,8 @@
 
 ## Research methods illustration
 
+The compact card layout follows the owner's supplied `Group 22` reference,
+archived at `content/sources/step-by-step-compact-research-reference.png`.
 The interview and survey thumbnails are lossless WebP crops of the owner's
 uploaded reference screenshot, archived as
 `content/sources/step-by-step-research-reference.png` (2130×744). Their crop

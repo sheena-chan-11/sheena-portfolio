@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 import json
 import base64
 import hashlib
+import re
 import unittest
 from bs4 import BeautifulSoup
 
@@ -454,9 +455,21 @@ class BaselineTests(unittest.TestCase):
         self.assertNotIn("Ethnographic Studies", text)
         self.assertEqual(
             [(card.strong.get_text(), card.span.get_text()) for card in soup.select(".step-research-count")],
-            [("5", "user interviews"), ("6 hours", "of ethnography"), ("26", "survey participants")],
+            [("6 hours", "of ethnography"), ("26", "survey participants"), ("5", "user interviews")],
         )
+        self.assertEqual(
+            [urlsplit(card.select_one(".step-research-thumbnail")["src"]).path for card in soup.select(".step-research-count")],
+            [
+                "/assets/step-by-step-research-ethnography.webp",
+                "/assets/step-by-step-research-survey.webp",
+                "/assets/step-by-step-research-interviews.webp",
+            ],
+        )
+        for card in soup.select(".step-research-card"):
+            self.assertEqual([child.name for child in card.find_all(recursive=False)], ["p", "img"])
         self.assertTrue((ROOT.parent / "content/sources/step-by-step-research-reference.png").is_file())
+        reference = ROOT.parent / "content/sources/step-by-step-compact-research-reference.png"
+        self.assertEqual(hashlib.sha256(reference.read_bytes()).hexdigest(), "2905ac5b9023a69288f5d71923e282a3d172ea7183ccc417ad09c8d277680fae")
         observation = ROOT.parent / "content/sources/step-by-step-ethnography-original.jpg"
         self.assertEqual(hashlib.sha256(observation.read_bytes()).hexdigest(), "84a18b094a28f7a3795fe9408316046818960b4986a2c286b347a3d3371dd8c6")
         photo = soup.select_one(".step-research-count--ethnography .step-research-thumbnail")
@@ -478,6 +491,10 @@ class BaselineTests(unittest.TestCase):
         self.assertNotIn("Read the walkthrough", text)
         self.assertEqual(soup.select_one(".step-spoiler strong").get_text(), "Spoiler alert:")
         css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        evidence_style = css.split(".step-research-evidence {", 1)[1].split("}", 1)[0]
+        map_width = re.search(r"max-width:\s*(\d+)px", evidence_style)
+        self.assertIsNotNone(map_width)
+        self.assertLess(int(map_width.group(1)), 1120)
         group_style = css.split(".step-testing-grid {", 1)[1].split("}", 1)[0]
         item_style = css.split(".step-testing-item {", 1)[1].split("}", 1)[0]
         self.assertNotIn("border:", group_style)
