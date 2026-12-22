@@ -441,8 +441,16 @@ class BaselineTests(unittest.TestCase):
                 self.assertIn(f"step-source--{slug}", label["class"])
             self.assertIs(finding.select_one(".step-requirement").find_next_sibling(), finding.select_one(".step-insight-sources"))
         self.assertEqual(
+            findings[0].h3.get_text(),
+            "Finding 01 · Movement breaks can refresh the mind",
+        )
+        self.assertEqual(
             findings[0].p.get_text(),
-            "Many students find social movement breaks enjoyable, but outside class or study groups, they often take breaks alone because they aren’t invited to join others.",
+            "A few students found that movement breaks refreshed their minds and relaxed their bodies.",
+        )
+        self.assertEqual(
+            findings[0].select_one(".step-requirement").get_text(" ", strip=True),
+            "Design requirement: Remind students that movement breaks can relax their bodies and clear their minds.",
         )
         self.assertEqual(
             findings[1].p.get_text(),
