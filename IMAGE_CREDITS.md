@@ -21,7 +21,7 @@ participants.
 
 ## Usability testing comparisons
 
-The four before-and-after comparisons use the owner's Figma Portfolio file
+The comparison stills originate in the owner's Figma Portfolio file
 (`necrd3Llt0N1FxG9Sh56Au`), Page 1, frames 15:572, 15:613, 15:642 and
 15:666. The original viewer image-resource hashes, in before / after order,
 are:
@@ -35,15 +35,22 @@ are:
   `0ce0f48c171c8fb397df2c4a3c243b0b5d38541d`.
 
 These source screens are converted to WebP; the largest is resized to 2400
-pixels wide. The widget pair and original reminder are shown as labeled
-top-right details, with their full screens linked. The revised widget detail
-adds a purple arrow pointing to the menu-bar countdown; the full screen remains
-unannotated. Regenerate the annotated detail with
-`tools/annotate_step_menu_timer.py`. Some Figma images are covers for recorded
-prototypes. The revised reminder is the owner's
-original Figma prototype video (node 15:655, video hash
+pixels wide. The before-widget and before-reminder images are top-right
+details, with their full screens linked. Some Figma images are covers for
+recorded prototypes. The revised reminder is the owner's original Figma
+prototype video (node 15:655, video hash
 `bd59168831f153c48ea01f99dd9aa1daa39b9936`), re-encoded to WebM and MP4
 for playback; its poster is a frame from four seconds into that recording.
+
+The after recordings for settings, the menu-bar timer and Together are the
+owner's three silent uploads, archived in `content/sources` as
+`step-by-step-feedback-01-original.mp4`, `step-by-step-feedback-02-original.mp4`
+and `step-by-step-feedback-04-original.mp4`. Each is provided in browser-ready
+WebM and MP4 formats. The timer's paused poster adds a purple arrow pointing
+to the countdown; the recording itself is unannotated. The previous annotated
+still and `tools/annotate_step_menu_timer.py` remain available for reference.
+The current video variants and posters can be regenerated with
+`tools/render_step_feedback_videos.sh`.
 No screen or companion has been redrawn.
 
 ## Hero and walkthrough

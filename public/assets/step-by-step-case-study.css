@@ -58,9 +58,7 @@
 /* Keep narrative copy aligned without narrowing descriptions inside cards. */
 .step-case .step-shell > p,
 .step-case .step-question,
-.step-case .step-intro-copy,
-.step-case .step-definition { max-width: var(--step-reading-width); }
-.step-case .step-definition { margin: 20px 0 0; color: var(--step-muted); font-size: 14px; line-height: 1.65; }
+.step-case .step-intro-copy { max-width: var(--step-reading-width); }
 .step-lede { margin-bottom: 28px; }
 .step-question { margin: 24px 0 0; padding: 24px 28px; border-left: 3px solid var(--step-purple); background: #f1edfb; font: 700 clamp(20px, 2vw, 24px)/1.5 "PT Sans", sans-serif; }
 .step-research-counts {
@@ -95,6 +93,7 @@
 .step-research-card p { min-width: 0; margin: 0; }
 .step-research-count strong { display: block; color: var(--step-purple); font: 700 clamp(28px, 2.7vw, 32px)/1.1 "PT Sans", sans-serif; white-space: nowrap; }
 .step-research-count span { display: block; margin-top: 7px; font: 400 16px/1.35 "PT Sans", sans-serif; }
+.step-case .step-findings-heading { margin: 38px 0 20px; font-size: clamp(21px, 2vw, 24px); }
 .step-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .step-insight { padding: 23px 24px; border: 1px solid #e7e1f3; border-radius: 10px; background: #fff; }
 .step-insight h3 { font-size: 18px; }

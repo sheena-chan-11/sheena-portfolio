@@ -294,6 +294,8 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(len(figures), 2)
             for stage, figure in zip(("Before", "After"), figures):
                 self.assertTrue(figure.figcaption.get_text(strip=True).startswith(stage))
+                self.assertNotIn("(detail)", figure.figcaption.get_text())
+                self.assertNotIn("↗", figure.figcaption.get_text())
                 media = figure.select_one("img, video")
                 self.assertIsNotNone(media)
                 if media.name == "img":
@@ -304,13 +306,26 @@ class BaselineTests(unittest.TestCase):
                     self.assertTrue(media.get("aria-label"))
                     self.assertTrue((ROOT / urlsplit(media["poster"]).path.lstrip("/")).is_file())
                     self.assertEqual([source["type"] for source in media.select("source")], ["video/webm", "video/mp4"])
+        for number, item in enumerate(soup.select(".step-testing-item"), 1):
+            video = item.select(".step-test-comparison figure")[1].select_one("video")
+            self.assertIsNotNone(video)
+            self.assertNotIn("autoplay", video.attrs)
+            self.assertEqual(
+                [urlsplit(source["src"]).path for source in video.select("source")],
+                [f"/assets/step-by-step-testing-{number:02}-after.webm", f"/assets/step-by-step-testing-{number:02}-after.mp4"],
+            )
+            if number in (1, 2, 4):
+                description = soup.select_one(f'#{video["aria-describedby"]}')
+                self.assertIn("step-sr-only", description["class"])
+                self.assertTrue(description.get_text(strip=True))
         countdown_after = soup.select(".step-testing-item")[1].select(".step-test-comparison figure")[1]
         self.assertEqual(
-            urlsplit(countdown_after.img["src"]).path,
-            "/assets/step-by-step-testing-02-after-detail-annotated.webp",
+            urlsplit(countdown_after.video["poster"]).path,
+            "/assets/step-by-step-testing-02-after-poster.webp",
         )
-        self.assertIn("arrow", countdown_after.img["alt"].lower())
-        self.assertEqual(urlsplit(countdown_after.a["href"]).path, "/assets/step-by-step-testing-02-after.webp")
+        self.assertIn("menu", countdown_after.video["aria-label"].lower())
+        self.assertEqual(soup.select(".step-testing-item")[1].select("figure")[0].figcaption.contents[-1], "Moveable desktop widget")
+        self.assertEqual(soup.select(".step-testing-item")[2].select("figure")[1].figcaption.contents[-1], "Attention-grabbing notifications")
         self.assertEqual(len(soup.select(".step-storyboards figure")), 2)
         self.assertEqual(len(soup.select(".step-reflection")), 3)
         video = soup.select_one(".step-video-wrap video")
@@ -367,10 +382,8 @@ class BaselineTests(unittest.TestCase):
             soup.select_one(".step-intro-copy").get_text(),
             "A dashboard with a menu-bar timer and a physical and virtual companion to help college students build small movement breaks into their sedentary lifestyles.",
         )
-        self.assertEqual(
-            soup.select_one(".step-definition").get_text(),
-            "In this project, I define sedentary time as spending 7 or more hours sitting throughout the day, including at least one prolonged sitting period of 2 hours or more.",
-        )
+        self.assertIsNone(soup.select_one(".step-definition"))
+        self.assertNotIn("In this project, I define sedentary time", soup.get_text())
         facts = soup.select(".step-project-facts > div")
         self.assertEqual(facts[0].dd.get_text(), "Product designer, part of a team of 4 designers")
         self.assertEqual(facts[1].dt.get_text(), "Research Methods")
@@ -379,7 +392,7 @@ class BaselineTests(unittest.TestCase):
         challenge = soup.select_one("#step-challenge").find_parent("section")
         self.assertEqual(
             challenge.select_one(".step-lede").get_text(),
-            "College life often involves long stretches of sitting. Students use different fitness apps that offer stand reminders, but they are less likely to read them or act on them (O’Dolan et al., 2018). We started with a broad question about building walking and stretching habits, then narrowed our focus to college students and the routines that shape their days.",
+            "College life often involves prolonged periods of sitting. Students use different fitness apps that offer stand reminders, but they are less likely to read them or act on them (O’Dolan et al., 2018). We started with a broad question about building walking and stretching habits, then narrowed our focus to college students and the routines that shape their days.",
         )
         self.assertIsNone(challenge.select_one(".step-stat, .step-problem-grid"))
         self.assertEqual(
@@ -399,8 +412,13 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(evidence.a["href"], evidence.img["src"])
         self.assertEqual(evidence.a["target"], "_blank")
         self.assertIn("noopener", evidence.a["rel"])
+        self.assertEqual(
+            evidence.figcaption.get_text(),
+            "I suggested using FigJam AI to help categorize the research responses within our time constraints.",
+        )
         synthesis = evidence.find_next_sibling()
-        self.assertIn("I suggested using FigJam AI", synthesis.get_text())
+        self.assertEqual(synthesis.name, "h3")
+        self.assertEqual(synthesis.get_text(), "Five takeaways shaped the direction of our design:")
         self.assertIn("step-insights", synthesis.find_next_sibling()["class"])
         expected_sources = [
             ["Ethnography", "Interview"],
@@ -436,12 +454,16 @@ class BaselineTests(unittest.TestCase):
             findings[3].select_one(".step-requirement").get_text(),
         )
         self.assertEqual(soup.select_one("#step-ideas").get_text(), "Using sketches to bring ideas to life")
+        self.assertEqual(
+            soup.select_one("#step-ideas").find_parent("section").select_one(".step-lede").get_text(),
+            "We used storyboards to explore how movement breaks could fit into different study routines before sketching how a companion and widget might work together.",
+        )
         self.assertIn("These early concepts helped the team understand my ideas.", soup.select_one(".step-concept").get_text())
         self.assertEqual(soup.select_one(".step-concept .step-spoiler").get_text(), "Spoiler alert: I’ll explain why the widget isn’t in our final solution.")
         self.assertEqual(soup.select(".step-testing-number")[1].get_text(), "02 / MENU-BAR COUNTDOWN")
         css = (ROOT / "assets/step-by-step-case-study.css").read_text()
-        self.assertIn(".step-case .step-definition", css)
-        self.assertIn("font-size: 14px", css)
+        self.assertNotIn(".step-definition", css)
+
         self.assertIn(".step-insight-sources", css)
         for slug in ("ethnography", "interview", "survey", "desk-research"):
             self.assertIn(f".step-source--{slug}", css)
@@ -504,7 +526,7 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("--step-reading-width: 850px;", css)
         self.assertIn(
             ".step-case .step-shell > p,\n.step-case .step-question,\n"
-            ".step-case .step-intro-copy,\n.step-case .step-definition "
+            ".step-case .step-intro-copy "
             "{ max-width: var(--step-reading-width); }",
             css,
         )
