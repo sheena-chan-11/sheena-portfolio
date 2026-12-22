@@ -17,11 +17,6 @@ The original JPEG is archived at
 the project's reported 5 interviews, 6 hours of ethnography, and 26 survey
 participants.
 
-Two decorative companions are cropped from the original Figma pose sheet,
-archived as `content/sources/step-by-step-figma-companion-poses.png`;
-the third comes from `content/sources/step-by-step-figma-companion.png`.
-The poses are trimmed and resized without redrawing.
-
 ## Usability testing comparisons
 
 The four before-and-after comparisons use the owner's Figma Portfolio file
@@ -39,8 +34,11 @@ are:
 
 These source screens are converted to WebP; the largest is resized to 2400
 pixels wide. The widget pair and original reminder are shown as labeled
-top-right details, with their full screens linked. Some Figma images are
-covers for recorded prototypes. The revised reminder is the owner's
+top-right details, with their full screens linked. The revised widget detail
+adds a purple arrow pointing to the menu-bar countdown; the full screen remains
+unannotated. Regenerate the annotated detail with
+`tools/annotate_step_menu_timer.py`. Some Figma images are covers for recorded
+prototypes. The revised reminder is the owner's
 original Figma prototype video (node 15:655, video hash
 `bd59168831f153c48ea01f99dd9aa1daa39b9936`), re-encoded to WebM and MP4
 for playback; its poster is a frame from four seconds into that recording.

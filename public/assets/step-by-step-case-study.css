@@ -66,44 +66,28 @@
 .step-research-counts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(22px, 3.2vw, 32px);
+  gap: clamp(20px, 3vw, 32px);
   width: min(100%, 920px);
   margin: 28px auto 32px;
-  padding: 62px clamp(28px, 4vw, 44px) 48px;
-  border-radius: 16px;
-  background: #efe8ff;
+  padding: 0;
   list-style: none;
 }
-.step-research-count { position: relative; min-width: 0; isolation: isolate; }
-.step-research-count--interviews { transform: rotate(6deg) translateY(8px); }
-.step-research-count--ethnography { transform: rotate(-6deg); }
-.step-research-count--survey { transform: rotate(7deg) translateY(8px); }
-.step-research-card {
-  position: relative;
-  z-index: 1;
-  padding: 10px 10px 16px;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 18px #3324511c, 0 3px 5px #3324510a;
-}
+.step-research-count { min-width: 0; }
+.step-research-card { height: 100%; }
 .step-research-thumbnail {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1.35;
-  border-radius: 9px;
+  border: 1px solid #e7e1f3;
+  border-radius: 8px;
   object-fit: cover;
   background: #fff;
 }
 .step-research-thumbnail--document { object-fit: contain; }
-.step-research-card p { margin: 12px 4px 0; }
-.step-research-count--ethnography .step-research-card p { padding-left: 44px; }
+.step-research-card p { margin: 16px 0 0; }
 .step-research-count strong { display: block; color: #5940b1; font: 700 clamp(24px, 2.2vw, 28px)/1.1 "PT Sans", sans-serif; }
 .step-research-count span { display: block; margin-top: 4px; font: 700 16px/1.35 "PT Sans", sans-serif; }
-.step-research-companion { position: absolute; z-index: 2; width: 80px; height: auto; pointer-events: none; }
-.step-research-count--interviews .step-research-companion { top: -46px; left: -22px; transform: rotate(-6deg); }
-.step-research-count--ethnography .step-research-companion { bottom: -38px; left: -32px; width: 88px; transform: rotate(6deg); }
-.step-research-count--survey .step-research-companion { z-index: 0; top: -48px; right: -6px; width: 84px; transform: rotate(-7deg); }
 .step-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .step-insight { padding: 23px 24px; border: 1px solid #e7e1f3; border-radius: 10px; background: #fff; }
 .step-insight h3 { font-size: 18px; }
@@ -112,7 +96,11 @@
 .step-insight .step-requirement { color: #5040a1; }
 .step-insight-sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin-top: 16px; color: var(--step-muted); font: 400 13px/1.5 "PT Sans", sans-serif; }
 .step-insight-sources ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.step-insight-sources li { padding: 3px 8px; border-radius: 4px; background: #f0edf6; color: #49435e; font: inherit; }
+.step-insight-sources li { padding: 3px 8px; border-radius: 4px; background: #f0edf6; color: #49435e; font: inherit; font-weight: 700; }
+.step-insight-sources .step-source--ethnography { background: #c7f3e8; color: #075c4b; }
+.step-insight-sources .step-source--interview { background: #e8dcff; color: #5826a0; }
+.step-insight-sources .step-source--survey { background: #d5eaff; color: #174e91; }
+.step-insight-sources .step-source--desk-research { background: #ffe1bf; color: #8a3c05; }
 .step-evidence { margin: 32px 0 0; }
 .step-evidence a { display: block; }
 .step-evidence img { display: block; width: 100%; height: auto; }
@@ -177,25 +165,19 @@
   .step-project-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .step-section { padding: 52px 0; }
   .step-concept { grid-template-columns: 1fr; gap: 24px; }
-  .step-research-counts { grid-template-columns: 1fr; gap: 30px; max-width: 340px; padding: 36px 22px 32px; }
-  .step-research-count--interviews, .step-research-count--survey { transform: rotate(2deg); }
-  .step-research-count--ethnography { transform: rotate(-2deg); }
-  .step-research-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 12px; padding: 9px; border-radius: 13px; }
+  .step-research-counts { grid-template-columns: 1fr; gap: 20px; }
+  .step-research-card { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr); align-items: center; gap: 20px; }
   .step-research-thumbnail { aspect-ratio: 1.12; }
-  .step-research-card p { margin: 0; padding: 4px 0; }
-  .step-research-count--ethnography .step-research-card p { padding-left: 0; }
+  .step-research-card p { margin: 0; }
   .step-research-count strong { font-size: 24px; }
   .step-research-count span { font-size: 16px; }
-  .step-research-count--interviews .step-research-companion { top: -27px; left: -14px; width: 50px; }
-  .step-research-count--ethnography .step-research-companion { bottom: -22px; left: -14px; width: 50px; }
-  .step-research-count--survey .step-research-companion { top: -28px; right: 0; width: 56px; }
   .step-insights, .step-storyboards, .step-reflections { grid-template-columns: 1fr; }
   .step-bottom-nav { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 360px) {
   .step-shell { width: calc(100% - 32px); }
   .step-project-facts { grid-template-columns: 1fr; }
-  .step-research-counts { padding-right: 18px; padding-left: 18px; }
+  .step-research-card { grid-template-columns: minmax(0, 108px) minmax(0, 1fr); gap: 16px; }
 }
 .step-research-evidence { margin: 0 0 32px; }
 @media (max-width: 767px) { .step-test-comparison { grid-template-columns: 1fr; } }

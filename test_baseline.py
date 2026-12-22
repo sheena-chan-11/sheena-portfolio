@@ -303,6 +303,13 @@ class BaselineTests(unittest.TestCase):
                     self.assertTrue(media.get("aria-label"))
                     self.assertTrue((ROOT / urlsplit(media["poster"]).path.lstrip("/")).is_file())
                     self.assertEqual([source["type"] for source in media.select("source")], ["video/webm", "video/mp4"])
+        countdown_after = soup.select(".step-testing-item")[1].select(".step-test-comparison figure")[1]
+        self.assertEqual(
+            urlsplit(countdown_after.img["src"]).path,
+            "/assets/step-by-step-testing-02-after-detail-annotated.webp",
+        )
+        self.assertIn("arrow", countdown_after.img["alt"].lower())
+        self.assertEqual(urlsplit(countdown_after.a["href"]).path, "/assets/step-by-step-testing-02-after.webp")
         self.assertEqual(len(soup.select(".step-storyboards figure")), 2)
         self.assertEqual(len(soup.select(".step-reflection")), 3)
         video = soup.select_one(".step-video-wrap video")
@@ -406,6 +413,9 @@ class BaselineTests(unittest.TestCase):
             self.assertTrue(finding.h3.get_text().startswith(f"Finding {number:02} · "))
             self.assertEqual(finding.select_one(".step-requirement strong").get_text(), "Design requirement:")
             self.assertEqual([li.get_text() for li in finding.select(".step-insight-sources li")], sources)
+            for label in finding.select(".step-insight-sources li"):
+                slug = label.get_text().lower().replace(" ", "-")
+                self.assertIn(f"step-source--{slug}", label["class"])
             self.assertIs(finding.select_one(".step-requirement").find_next_sibling(), finding.select_one(".step-insight-sources"))
         self.assertEqual(
             findings[0].p.get_text(),
@@ -432,6 +442,8 @@ class BaselineTests(unittest.TestCase):
         self.assertIn(".step-case .step-definition", css)
         self.assertIn("font-size: 14px", css)
         self.assertIn(".step-insight-sources", css)
+        for slug in ("ethnography", "interview", "survey", "desk-research"):
+            self.assertIn(f".step-source--{slug}", css)
         self.assertIn("height: auto", css.split(".step-hero-art img {", 1)[1].split("}", 1)[0])
         self.assertNotIn("min(64vw, 660px)", css)
         self.assertNotIn("max-height: 610px", css)
@@ -450,7 +462,7 @@ class BaselineTests(unittest.TestCase):
         photo = soup.select_one(".step-research-count--ethnography .step-research-thumbnail")
         self.assertEqual((photo["width"], photo["height"]), ("1200", "900"))
         self.assertEqual(len(soup.select(".step-research-thumbnail")), 3)
-        self.assertEqual(len(soup.select(".step-research-companion")), 3)
+        self.assertEqual(len(soup.select(".step-research-companion")), 0)
         for image in soup.select(".step-research-counts img"):
             url = urlsplit(image["src"])
             digest = hashlib.sha256((ROOT / url.path.lstrip("/")).read_bytes()).hexdigest()[:12]
