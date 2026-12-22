@@ -527,7 +527,7 @@ class BaselineTests(unittest.TestCase):
         self.assertNotIn("border:", item_style)
         divider_style = css.split(".step-testing-item + .step-testing-item {", 1)[1].split("}", 1)[0]
         self.assertIn("border-top:", divider_style)
-        self.assertIn("--step-reading-width: 850px;", css)
+        self.assertIn("--step-reading-width: 1120px;", css)
         self.assertIn(
             ".step-case .step-shell > p,\n.step-case .step-question,\n"
             ".step-case .step-intro-copy "

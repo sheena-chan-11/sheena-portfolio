@@ -4,7 +4,7 @@
   --step-purple: #4830e6;
   --step-muted: #5c5872;
   --step-pale: #f5f2fc;
-  --step-reading-width: 850px;
+  --step-reading-width: 1120px;
   color: var(--step-ink);
   font: 400 18px/1.7 Lato, sans-serif;
 }
