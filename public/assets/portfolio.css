@@ -6,3 +6,10 @@
   background-color: #fff;
 }
 html { scroll-padding-top: 100px; }
+
+/* Keep case-study dot patterns airy and consistent with the mobile reference. */
+.section.top .dotted-pattern,
+.section.process .dotted-pattern,
+.section.takeaway .dotted-pattern {
+  background-size: 36px;
+}

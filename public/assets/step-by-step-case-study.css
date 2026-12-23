@@ -59,7 +59,7 @@
   height: 48px;
   flex: 0 0 96px;
   margin-left: auto;
-  background: url("/assets/714e046ac814392e5cf2.svg") 0 0 / 24px 24px repeat;
+  background: url("/assets/714e046ac814392e5cf2.svg") 0 0 / 36px 36px repeat;
   opacity: .3;
   pointer-events: none;
 }
@@ -71,7 +71,7 @@
     top: 48px;
     width: min(148px, calc((100% - 1120px) / 2 - 16px));
     height: 200px;
-    background: url("/assets/714e046ac814392e5cf2.svg") 0 0 / 40px 40px repeat;
+    background: url("/assets/714e046ac814392e5cf2.svg") 0 0 / 36px 36px repeat;
     opacity: .3;
     pointer-events: none;
   }

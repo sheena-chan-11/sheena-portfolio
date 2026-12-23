@@ -114,7 +114,40 @@ class BaselineTests(unittest.TestCase):
             soup.h1.get_text(),
             "Helping U.S. College Students Build Movement Breaks into Daily Life",
         )
-        self.assertEqual(soup.select_one(".step-bottom-nav a")["href"], "/latestprojects")
+        nav_links = soup.select(".step-bottom-nav > a")
+        self.assertEqual(
+            [link.get("href") for link in nav_links],
+            ["/project/sarinc", "/latestprojects", "/project/womens-wilderness"],
+        )
+
+    def test_case_study_exit_navigation_and_dot_scale(self):
+        expected = {
+            "womens-wilderness": ("/project/step-by-step", "/project/sarinc"),
+            "step-by-step": ("/project/sarinc", "/project/womens-wilderness"),
+            "sarinc": ("/project/womens-wilderness", "/project/womens-wilderness"),
+        }
+        for page_name, (previous, next_project) in expected.items():
+            soup = BeautifulSoup(
+                (ROOT / f"project/{page_name}/index.html").read_text(), "html.parser"
+            )
+            nav = soup.select_one(".project-page")
+            self.assertIsNotNone(nav, page_name)
+            links = [
+                link for link in nav.find_all("a", recursive=False)
+                if "w-condition-invisible" not in link.get("class", [])
+            ]
+            self.assertEqual(len(links), 3, page_name)
+            self.assertEqual(links[0].get_text(strip=True), "Prev Project")
+            self.assertEqual(links[0]["href"], previous)
+            self.assertEqual(links[1]["href"], "/latestprojects")
+            self.assertIsNotNone(links[1].select_one(".grid-btn"))
+            self.assertEqual(links[2].get_text(strip=True), "Next Project")
+            self.assertEqual(links[2]["href"], next_project)
+
+        portfolio_css = (ROOT / "assets/portfolio.css").read_text()
+        self.assertIn("background-size: 36px", portfolio_css)
+        step_css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        self.assertIn("/ 36px 36px repeat", step_css)
 
     def test_requested_project_order(self):
         expected = ["/project/step-by-step/", "/project/womens-wilderness", "/project/sarinc"]
