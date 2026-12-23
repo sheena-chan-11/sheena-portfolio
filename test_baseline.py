@@ -114,7 +114,7 @@ class BaselineTests(unittest.TestCase):
             soup.h1.get_text(),
             "Helping U.S. College Students Build Movement Breaks into Daily Life",
         )
-        self.assertEqual(soup.select_one(".step-bottom-nav a")["href"], "/latestprojects")
+        self.assertEqual(soup.select_one(".project-page .grid-button-wrapper")["href"], "/latestprojects")
 
     def test_requested_project_order(self):
         expected = ["/project/step-by-step/", "/project/womens-wilderness", "/project/sarinc"]

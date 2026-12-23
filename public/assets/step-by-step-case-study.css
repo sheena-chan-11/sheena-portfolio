@@ -197,9 +197,6 @@
 .step-reflection { padding: 24px; background: #fff; border: 1px solid #e7e1f3; border-radius: 10px; }
 .step-reflection h3 { font-size: 18px; }
 .step-reflection p { margin: 0; font-size: 16px; line-height: 1.6; }
-.step-bottom-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 48px 0 64px; font: 700 15px/1.5 "PT Sans", sans-serif; }
-.step-bottom-nav a { text-decoration: none; }
-.step-bottom-nav a:hover { text-decoration: underline; }
 @media (max-width: 900px) {
   .step-research-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .step-research-count:last-child { grid-column: 1 / -1; justify-self: center; width: calc((100% - 12px) / 2); }
@@ -225,7 +222,6 @@
   .step-concept { grid-template-columns: 1fr; gap: 24px; }
 
   .step-insights, .step-storyboards, .step-reflections { grid-template-columns: 1fr; }
-  .step-bottom-nav { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 360px) {
   .step-shell { width: calc(100% - 32px); }
@@ -234,3 +230,11 @@
 }
 .step-research-evidence { max-width: 820px; margin: 0 auto 32px; }
 @media (max-width: 767px) { .step-test-comparison { grid-template-columns: 1fr; } }
+/* Webflow hover interactions are page-scoped, so recreate them for the bottom project nav. */
+@media (hover: hover) and (min-width: 992px) {
+  .project-page .outlined-btn .filled-btn-overlay { width: 0; transition: width .3s ease; }
+  .project-page .outlined-btn .filled-btn-text { transition: color .3s ease; }
+  .project-page .outlined-btn:hover .filled-btn-overlay, .project-page .outlined-btn:focus-visible .filled-btn-overlay { width: 100%; }
+  .project-page .outlined-btn:hover .filled-btn-text, .project-page .outlined-btn:focus-visible .filled-btn-text { color: #fff; }
+  .project-page .grid-button-wrapper:hover .grid-btn-tooltip, .project-page .grid-button-wrapper:focus-visible .grid-btn-tooltip { display: block; opacity: 1; }
+}
