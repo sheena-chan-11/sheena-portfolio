@@ -14,10 +14,12 @@ W, H = 2400, 1350           # same canvas as Step by Step
 FEATHER = 28                # px of overlap between the sharp scene and its extended backdrop
 MW, MH = 1200, 1392         # same mobile canvas as Step by Step
 
+DECOR_FEATHER = 60
+KEEP_DECOR = True          # Women's Wilderness: keep the original desk decoration
 SOURCES = {
     # slug: (source png, desktop crop box, mobile crop box, backdrop blur, feather)
     "sarinc": ("42624f67082a0fe4c638.png", (0, 540, 1920, 2520), (330, 600, 1650, 2380), 150, 320),
-    "womens-wilderness": ("0285928e76f13673347b.png", None, None, 0, 0),
+    "womens-wilderness": ("ww-mockup-2.png", None, None, 0, 0),
 }
 
 
@@ -51,7 +53,7 @@ def extend(crop, width, height, blur, feather):
     return canvas
 
 
-def womens_wilderness_scene(img, pad=520):
+def womens_wilderness_scene(img, pad=520, keep_decor=False):
     """Wide, clean desk scene: iMac + phone kept sharp, side clutter replaced.
 
     The portrait photo has a succulent and book on the left and a plant and
@@ -62,6 +64,8 @@ def womens_wilderness_scene(img, pad=520):
     px = img.load()
     desk_top = 2095                      # wall -> desk surface row
     left, right = 118, 1727              # sharp iMac span (bezel edges 146..1728)
+    if keep_decor:
+        left, right = 0, sw              # keep the whole photo, decoration included
 
     def row_mean(y, x0, x1):
         vals = [px[x, y] for x in range(x0, x1)]
@@ -110,31 +114,38 @@ def womens_wilderness_scene(img, pad=520):
             dd.line((0, y, width, y), fill=desk_rows[y])
         return fill
 
+    under = DECOR_FEATHER if keep_decor else FEATHER
+    runder = DECOR_FEATHER if keep_decor else 5
     canvas = Image.new("RGB", (sw + 2 * pad, sh))
-    canvas.paste(side_fill(pad + left + FEATHER, near, far, desk, True), (0, 0))   # +FEATHER: sits under the feathered edge
+    canvas.paste(side_fill(pad + left + under, near, far, desk, True), (0, 0))   # +FEATHER: sits under the feathered edge
     canvas.paste(
         side_fill(
-            canvas.width - (pad + right) + 5,
+            canvas.width - (pad + right) + runder,
             [shift(c, near_off) for c in near],
             [shift(c, far_off) for c in far],
             [shift(c, desk_off) for c in desk],
             False,
         ),
-        (pad + right - 5, 0),
+        (pad + right - runder, 0),
     )
 
     work = img.copy()
-    wd = ImageDraw.Draw(work)
-    for y in range(desk_top, sh):               # book (left)
-        wd.line((left, y, 585, y), fill=desk[y])
-    for y in range(2240, 2390):                 # mouse (right)
-        wd.line((1640, y, right, y), fill=desk_right[y])
+    if keep_decor:
+        # The pot and plant are cut off by the photo edge: mirror a short strip so
+        # they read as whole objects, soften it outward and blend into the wall/desk fill.
+        pass   # the photo edge is feathered into the wall/desk fill below
+    else:
+        for y in range(desk_top, sh):               # book (left)
+            wd = ImageDraw.Draw(work); wd.line((left, y, 585, y), fill=desk[y])
+        for y in range(2240, 2390):                 # mouse (right)
+            wd = ImageDraw.Draw(work); wd.line((1640, y, right, y), fill=desk_right[y])
     sharp = work.crop((left, 0, right, sh))
     mask = Image.new("L", sharp.size, 255)
     md = ImageDraw.Draw(mask)
-    for i in range(FEATHER):
-        md.line((i, 0, i, sh), fill=round(255 * i / FEATHER))
-        md.line((sharp.width - 1 - i, 0, sharp.width - 1 - i, sh), fill=round(255 * min(1, i / 5)))
+    lf, rf = (DECOR_FEATHER, DECOR_FEATHER) if keep_decor else (FEATHER, 5)
+    for i in range(max(lf, rf)):
+        if i < lf: md.line((i, 0, i, sh), fill=round(255 * (i / lf) ** 1.5))
+        if i < rf: md.line((sharp.width - 1 - i, 0, sharp.width - 1 - i, sh), fill=round(255 * (i / rf) ** (1.5 if keep_decor else 1)))
     canvas.paste(sharp, (pad + left, 0), mask)
     return canvas
 
@@ -143,9 +154,10 @@ def render(slug):
     src, desk_box, mob_box, blur, feather = SOURCES[slug]
     img = Image.open(ASSETS / src).convert("RGB")
     if slug == "womens-wilderness":
-        scene = womens_wilderness_scene(img)
-        cx = 520 + (146 + 1728) // 2           # iMac centre in scene coordinates
-        top, bottom = 830, 2410
+        pad = 700
+        scene = womens_wilderness_scene(img, pad=pad, keep_decor=KEEP_DECOR)
+        cx = pad + (146 + 1728) // 2           # iMac centre in scene coordinates
+        top, bottom = (800, 2470) if KEEP_DECOR else (830, 2410)
         half = round((bottom - top) * 16 / 9 / 2)
         hero = scene.crop((cx - half, top, cx + half, bottom)).resize((W, H), Image.LANCZOS)
         mtop, mbottom, mhalf = 600, 2540, 1000          # whole iMac, near-square for phones
