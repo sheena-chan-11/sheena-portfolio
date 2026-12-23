@@ -204,6 +204,29 @@ def ww_full_scene(crop_y0, out_w, out_h):
     return base.crop((0, top, out_w, top + out_h))
 
 
+def ww_thumbnail(mock, x0=370, x1=1430, top=450):
+    """Portrait (700:1000) thumbnail: crop the iMac + phone, extend the wall above and the desk below."""
+    cw = x1 - x0
+    ch = round(cw * 1712 / 1200)
+    bottom = ch - mock.height - top
+    crop = mock.crop((x0, 0, x1, mock.height))
+    canvas = Image.new("RGB", (cw, ch))
+    canvas.paste(crop, (0, top))
+    # Extend with the edge rows stretched and blurred (a clean wall / plain wood), never mirrored content.
+    def stretch(rows, height):
+        strip = rows.resize((cw, 1), Image.BOX).filter(ImageFilter.GaussianBlur(40)).resize((cw, height))
+        return strip.filter(ImageFilter.GaussianBlur(20))
+    canvas.paste(stretch(crop.crop((0, 0, cw, 6)), top), (0, 0))
+    canvas.paste(stretch(crop.crop((0, mock.height - 6, cw, mock.height)), bottom), (0, top + mock.height))
+    # soften the seams
+    seam = canvas.filter(ImageFilter.GaussianBlur(14))
+    for y0 in (top, top + mock.height):
+        m = Image.new("L", canvas.size, 0)
+        ImageDraw.Draw(m).rectangle((0, y0 - 14, cw, y0 + 14), fill=200)
+        canvas.paste(seam, (0, 0), m.filter(ImageFilter.GaussianBlur(8)))
+    return canvas.resize((1200, 1712), Image.LANCZOS)
+
+
 def render(slug):
     src, desk_box, mob_box, blur, feather = SOURCES[slug]
     img = Image.open(ASSETS / src).convert("RGB")
@@ -212,6 +235,9 @@ def render(slug):
         mock = Image.open(ASSETS / "ww-workspace-mockup.png").convert("RGB")
         hero = mock.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
         mobile = mock.crop((400, 0, 1400, mock.height)).resize((MW, round(MW * mock.height / 1000)), Image.LANCZOS)
+        thumb = ww_thumbnail(mock)
+        thumb.save(ASSETS / "womens-wilderness-thumbnail.jpg", quality=90, optimize=True)
+        thumb.resize((600, 856), Image.LANCZOS).save(ASSETS / "womens-wilderness-thumbnail-600.jpg", quality=90, optimize=True)
     elif slug == "womens-wilderness" and FULL_SCENE:
         hero = ww_full_scene(152, W, H)
         mobile = ww_full_scene(15, MW, round(MW * 485 / 500))
