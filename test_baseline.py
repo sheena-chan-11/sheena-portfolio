@@ -93,6 +93,11 @@ class BaselineTests(unittest.TestCase):
         for page in ROOT.rglob("*.html"):
             self.assertNotIn("/project/petpal", page.read_text())
 
+    def test_step_by_step_minimum_type_size(self):
+        css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        for size in re.findall(r"(?:font-size:|font:\s*\d+)\s*(\d+)px", css):
+            self.assertGreaterEqual(int(size), 15)
+
     def test_dot_patterns_share_size_and_motion(self):
         css = (ROOT / "assets/portfolio.css").read_text()
         rule = css.split(".dotted-pattern {", 1)[1].split("}", 1)[0]
