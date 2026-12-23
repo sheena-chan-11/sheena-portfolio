@@ -15,6 +15,7 @@ FEATHER = 28                # px of overlap between the sharp scene and its exte
 MW, MH = 1200, 1392         # same mobile canvas as Step by Step
 
 DECOR_FEATHER = 60
+WORKSPACE_MOCKUP = True    # Women's Wilderness: supplied workspace mockup (ww-workspace-mockup.png)
 FULL_SCENE = True          # use the complete wide scene with the real screen dropped in
 KEEP_DECOR = True          # Women's Wilderness: keep the original desk decoration
 SOURCES = {
@@ -206,7 +207,12 @@ def ww_full_scene(crop_y0, out_w, out_h):
 def render(slug):
     src, desk_box, mob_box, blur, feather = SOURCES[slug]
     img = Image.open(ASSETS / src).convert("RGB")
-    if slug == "womens-wilderness" and FULL_SCENE:
+    if slug == "womens-wilderness" and WORKSPACE_MOCKUP:
+        # Designer-supplied 16:9 workspace mockup: upscale to the hero canvas, crop a near-square mobile view.
+        mock = Image.open(ASSETS / "ww-workspace-mockup.png").convert("RGB")
+        hero = mock.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
+        mobile = mock.crop((400, 0, 1400, mock.height)).resize((MW, round(MW * mock.height / 1000)), Image.LANCZOS)
+    elif slug == "womens-wilderness" and FULL_SCENE:
         hero = ww_full_scene(152, W, H)
         mobile = ww_full_scene(15, MW, round(MW * 485 / 500))
     elif slug == "womens-wilderness":
