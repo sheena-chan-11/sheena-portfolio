@@ -93,6 +93,19 @@ class BaselineTests(unittest.TestCase):
         for page in ROOT.rglob("*.html"):
             self.assertNotIn("/project/petpal", page.read_text())
 
+    def test_dot_patterns_share_size_and_motion(self):
+        css = (ROOT / "assets/portfolio.css").read_text()
+        rule = css.split(".dotted-pattern {", 1)[1].split("}", 1)[0]
+        self.assertIn("background-size: 20px 20px !important", rule)
+        self.assertIn("var(--dot-shift, 0px)", rule)
+        script = ROOT / "assets/dots.js"
+        version = hashlib.sha256(script.read_bytes()).hexdigest()[:12]
+        for page in ROOT.rglob("*.html"):
+            soup = BeautifulSoup(page.read_text(), "html.parser")
+            self.assertIsNotNone(soup.select_one(f'script[src="/assets/dots.js?v={version}"]'), page)
+        for name in ("step-by-step-case-study.css", "sarinc.css", "womens-wilderness.css"):
+            self.assertNotIn("714e046ac814392e5cf2.svg", (ROOT / "assets" / name).read_text())
+
     def test_case_study_bottom_nav(self):
         expected = {
             "step-by-step": ("/project/sarinc", "/project/womens-wilderness"),
@@ -524,7 +537,7 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("background: #f5f3ff", requirement_style)
         self.assertIn("display: block", css.split(".step-requirement > strong {", 1)[1].split("}", 1)[0])
         self.assertEqual(len(soup.select(".step-insight .step-requirement")), 5)
-        self.assertIn("/assets/714e046ac814392e5cf2.svg", css)
+        self.assertEqual(len(soup.select(".dotted-pattern.step-dots-side, .dotted-pattern.step-dots-heading")), 3)
         self.assertIn("step-dots-right", soup.select_one(".step-introduction")["class"])
         self.assertIn("step-dots-left", soup.select_one("#step-ideas").find_parent("section")["class"])
         self.assertIn("step-section-heading--dots", soup.select_one("#step-reflection").parent["class"])

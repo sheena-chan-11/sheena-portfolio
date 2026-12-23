@@ -46,6 +46,10 @@ integrity hashes.
   `sheenachan.webflow.io` links with `https://sheenachan.com/` and refresh the
   preview in the app where it was originally pasted.
 - Top navigation stays visible while scrolling on every page.
+- Purple dot patterns all use `.dotted-pattern`: 20px tile, 30% opacity, and one
+  shared scroll drift (−40px → +40px through the viewport) from `assets/dots.js`,
+  which overrides Webflow's per-element dot animations. Motion is disabled for
+  `prefers-reduced-motion`.
 - Homepage side LinkedIn/Email CTAs, bottom contact copy/form, and Contact
   navigation links are removed. About Me now includes direct email and
   LinkedIn links beneath the biography.
