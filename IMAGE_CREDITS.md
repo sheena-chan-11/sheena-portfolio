@@ -101,12 +101,14 @@ Regenerate all six images with `tools/render_step_library_mockup.py`
 (requires Pillow and ffmpeg; no network access or obsolete scene assets).
 
 The original 45-second walkthrough remains as the hero-composition source.
-The current silent walkthrough uses the owner's
-`step-by-step-complete-prototype.mp4`, archived byte-for-byte at
-`content/sources/step-by-step-refined-prototype-original.mp4`. Its WebM and
-MP4 variants and 20-second poster can be regenerated with
-`tools/render_step_refined_prototype.sh`. The footage retains a legacy
-Together sidebar label, but does not demonstrate that feature.
+The current silent walkthrough uses the owner's `whole-frame-video.mp4`,
+archived byte-for-byte at `content/sources/step-by-step-whole-frame-original.mp4`.
+Its WebM and MP4 variants and 20-second poster can be regenerated with
+`tools/render_step_whole_frame.sh`. The complete original frame, including
+the side bars, menu bar and Dock, is retained without cropping. The footage
+retains a legacy Together sidebar label, but does not demonstrate that feature.
+The previously supplied walkthrough remains archived at
+`content/sources/step-by-step-refined-prototype-original.mp4`.
 
 The three storyboard and companion-sketch images are optimized WebP conversions
 of the owner's `scenario1.png`, `scenario2.png`, and `companion_widget1.png`

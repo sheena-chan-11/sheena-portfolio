@@ -336,10 +336,12 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual([source["type"] for source in video.select("source")], ["video/webm", "video/mp4"])
         self.assertEqual(
             [urlsplit(source["src"]).path for source in video.select("source")],
-            ["/assets/step-by-step-refined-prototype.webm", "/assets/step-by-step-refined-prototype.mp4"],
+            ["/assets/step-by-step-whole-frame.webm", "/assets/step-by-step-whole-frame.mp4"],
         )
-        self.assertEqual(urlsplit(video["poster"]).path, "/assets/step-by-step-refined-prototype-poster.webp")
+        self.assertEqual(urlsplit(video["poster"]).path, "/assets/step-by-step-whole-frame-poster.webp")
         self.assertEqual((video["width"], video["height"]), ("1920", "1080"))
+        original = ROOT.parent / "content/sources/step-by-step-whole-frame-original.mp4"
+        self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(), "8f4bd981742755f315d68aa0a3d60eb37f6210a7fa4d22b7bda9ffd7ccfe209d")
         self.assertEqual(soup.select_one("#step-prototype").get_text(), "Our Refined Solution")
         prototype = soup.select_one("#step-prototype").find_parent("section")
         self.assertEqual(
@@ -451,6 +453,16 @@ class BaselineTests(unittest.TestCase):
             ["Ethnography", "Survey"],
         ]
         findings = research.select(".step-insight")
+        self.assertEqual(
+            [f.select_one(".step-requirement").get_text(" ", strip=True) for f in findings],
+            [
+                "Design requirement: Remind students that movement breaks can relax their bodies and clear their minds.",
+                "Design requirement: Suggest short, discreet movements of five minutes or less.",
+                "Design requirement: Offer timely cues to take a break before they experience physical discomfort.",
+                "Design requirement: Provide noticeable reminders and adjustable break frequency and duration.",
+                "Design requirement: Use task transitions as cues without disrupting their workflow.",
+            ],
+        )
         for number, (finding, sources) in enumerate(zip(findings, expected_sources), 1):
             self.assertTrue(finding.h3.get_text().startswith(f"Finding {number:02} · "))
             self.assertEqual(finding.select_one(".step-requirement strong").get_text(), "Design requirement:")
@@ -495,6 +507,15 @@ class BaselineTests(unittest.TestCase):
         css = (ROOT / "assets/step-by-step-case-study.css").read_text()
         self.assertNotIn(".step-definition", css)
 
+        requirement_style = css.split(".step-insight .step-requirement {", 1)[1].split("}", 1)[0]
+        self.assertIn("border-left: 3px solid var(--step-purple)", requirement_style)
+        self.assertIn("background: #f5f3ff", requirement_style)
+        self.assertIn("display: block", css.split(".step-requirement > strong {", 1)[1].split("}", 1)[0])
+        self.assertEqual(len(soup.select(".step-insight .step-requirement")), 5)
+        self.assertIn("/assets/714e046ac814392e5cf2.svg", css)
+        self.assertIn("step-dots-right", soup.select_one(".step-introduction")["class"])
+        self.assertIn("step-dots-left", soup.select_one("#step-ideas").find_parent("section")["class"])
+        self.assertIn("step-section-heading--dots", soup.select_one("#step-reflection").parent["class"])
         self.assertIn(".step-insight-sources", css)
         for slug in ("ethnography", "interview", "survey", "desk-research"):
             self.assertIn(f".step-source--{slug}", css)
