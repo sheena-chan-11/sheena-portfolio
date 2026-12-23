@@ -224,6 +224,15 @@ def render(slug):
         hero = scene.crop((cx - half, top, cx + half, bottom)).resize((W, H), Image.LANCZOS)
         mtop, mbottom, mhalf = 600, 2540, 1000          # whole iMac, near-square for phones
         mobile = scene.crop((cx - mhalf, mtop, cx + mhalf, mbottom)).resize((MW, round(MW * (mbottom - mtop) / (2 * mhalf))), Image.LANCZOS)
+    elif slug == "sarinc":
+        # Designer-supplied 3:2 mockup: 16:9 hero crop, near-portrait mobile crop and a portrait home-page thumbnail.
+        mock = Image.open(ASSETS / "sar-sunlit-desk-mockup.png").convert("RGB")
+        sharpen = ImageFilter.UnsharpMask(1.2, 40, 2)
+        hero = mock.crop((0, 90, 1536, 954)).resize((W, H), Image.LANCZOS).filter(sharpen)
+        mobile = mock.crop((335, 0, 1218, 1024)).resize((MW, round(MW * 1024 / 883)), Image.LANCZOS)
+        thumb = mock.crop((418, 0, 1136, 1024)).resize((1200, 1712), Image.LANCZOS).filter(sharpen)
+        thumb.save(ASSETS / "sarinc-thumbnail.jpg", quality=90, optimize=True)
+        thumb.resize((600, 856), Image.LANCZOS).save(ASSETS / "sarinc-thumbnail-600.jpg", quality=90, optimize=True)
     else:
         hero = extend(img.crop(desk_box), W, H, blur=blur, feather=feather)
         mobile = img.crop(mob_box).resize((MW, MH), Image.LANCZOS)
