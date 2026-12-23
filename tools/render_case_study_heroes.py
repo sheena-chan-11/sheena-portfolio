@@ -151,33 +151,54 @@ def womens_wilderness_scene(img, pad=520, keep_decor=False):
     return canvas
 
 
-def ww_full_scene(crop_y0, out_w, out_h):
-    """Complete (wider) desk scene with a blank iMac; drop in the real site screen and phone.
+PHONE_SCALE = 0.85          # phone size relative to the mockup (it stood out too large on the desk)
 
-    The scene photo is 500px square, so it is upscaled and lightly sharpened; the
-    iMac face and the phone come from the hi-res mockup so the screen stays crisp.
+
+def ww_full_scene(crop_y0, out_w, out_h):
+    """Complete wide desk scene (500px photo) with the hi-res mockup laid over it.
+
+    The scene photo is only 500px square, but the 1920px mockup is the same photo
+    (registered with SIFT: 5.479 mockup px per scene px, x offset 136, y offset 0),
+    so the centre of the hero uses the sharp mockup pixels. Only the outer strips
+    (left palm/succulents, a sliver on the right) come from the upscaled scene.
     """
     scene = Image.open(ASSETS / "ww-scene-full.jpg").convert("RGB")
     mock = Image.open(ASSETS / "ww-mockup-2.png").convert("RGB")
-    phone_src = mock.copy()                      # keep the phone before it is painted off the bezel
-    md = ImageDraw.Draw(mock)
-    for y in range(1800, 1869):                  # the mockup phone overlaps the bezel: restore it
-        md.line((1236, y, 1446, y), fill=mock.getpixel((1200, y)))
+    R, OX = 5.479, 136
     k = out_w / scene.width
-    base = scene.resize((out_w, round(scene.height * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
-    # iMac face (bezel + screen) in the scene: x 164..450, y 170..339 (500px space)
-    fx0, fy0, fx1, fy1 = (round(v * k) for v in (164, 170, 451, 340))
-    face = mock.crop((146, 931, 1729, 1866)).resize((fx1 - fx0, fy1 - fy0), Image.LANCZOS)
-    fm = Image.new("L", face.size, 0)
-    ImageDraw.Draw(fm).rounded_rectangle((0, 0, face.width - 1, face.height - 1), radius=max(2, round(6 * k)), fill=255)
-    base.paste(face, (fx0, fy0), fm)
-    # phone, mapped with the same scale as the face
-    sx = (fx1 - fx0) / (1729 - 146)
-    ph = phone_src.crop((1244, 1838, 1438, 2228))
-    ph = ph.resize((round(ph.width * sx), round(ph.height * sx)), Image.LANCZOS)
-    pm = Image.new("L", ph.size, 0)
-    ImageDraw.Draw(pm).rounded_rectangle((round(3 * sx), 0, ph.width - round(3 * sx), ph.height - round(3 * sx)), radius=round(42 * sx), fill=255)
-    base.paste(ph, (round(360 * k), round(420 * k) - ph.height), pm)   # standing on the desk, right of the keyboard
+    base = scene.resize((out_w, round(scene.height * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 70, 2))
+
+    # Lift the mockup phone off the iMac chin and desk so it can be re-placed at a new size.
+    phone_box = (1236, 1836, 1446, 2232)
+    ph = mock.crop((1244, 1838, 1438, 2228)).copy()
+    md = ImageDraw.Draw(mock)
+    for y in range(phone_box[1] - 40, phone_box[3] + 1):
+        l = mock.getpixel((phone_box[0] - 14, y)); r = mock.getpixel((phone_box[2] + 14, y))
+        for x in range(phone_box[0] - 6, phone_box[2] + 7):
+            t = (x - phone_box[0] + 6) / (phone_box[2] - phone_box[0] + 12)
+            if y >= phone_box[1] - 40 and (y >= 1866 or phone_box[0] <= x <= phone_box[2]):
+                md.point((x, y), fill=tuple(round(l[i] + (r[i] - l[i]) * t) for i in range(3)))
+
+    hw, hh = round(mock.width / R * k), round(mock.height / R * k)
+    hi = mock.resize((hw, hh), Image.LANCZOS)
+    hx = round(OX * k)
+    mask = Image.new("L", hi.size, 255)
+    mdraw = ImageDraw.Draw(mask)
+    fl, fr = round(22 * k), round(5 * k)
+    for i in range(fl):
+        mdraw.line((i, 0, i, hh), fill=round(255 * i / fl))
+    for i in range(fr):
+        mdraw.line((hw - 1 - i, 0, hw - 1 - i, hh), fill=round(255 * i / fr))
+    base.paste(hi, (hx, 0), mask)
+
+    # Phone back on the desk, smaller, feet kept at the same spot.
+    sc = PHONE_SCALE * k / R
+    phs = ph.resize((round(ph.width * sc), round(ph.height * sc)), Image.LANCZOS)
+    pm = Image.new("L", phs.size, 0)
+    ImageDraw.Draw(pm).rounded_rectangle((1, 0, phs.width - 2, phs.height - 1), radius=round(42 * sc), fill=255)
+    cx = round(((1244 + 1438) / 2 / R + OX) * k)
+    bottom = round(2228 / R * k)
+    base.paste(phs, (cx - phs.width // 2, bottom - phs.height), pm)
     top = round(crop_y0 * k)
     return base.crop((0, top, out_w, top + out_h))
 
