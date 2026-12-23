@@ -1,0 +1,164 @@
+"""Render full-width hero images for the SARINC and Women's Wilderness case studies.
+
+The original mockups are portrait photos. To fill a 16:9 hero without
+stretching them, the scene is scaled to the hero height and the sides are
+extended with a mirrored, heavily blurred copy of the photo (an out-of-focus
+continuation of the same backdrop), then feathered into the sharp centre.
+"""
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "public/assets"
+W, H = 2400, 1350           # same canvas as Step by Step
+FEATHER = 28                # px of overlap between the sharp scene and its extended backdrop
+MW, MH = 1200, 1392         # same mobile canvas as Step by Step
+
+SOURCES = {
+    # slug: (source png, desktop crop box, mobile crop box, backdrop blur, feather)
+    "sarinc": ("42624f67082a0fe4c638.png", (0, 540, 1920, 2520), (330, 600, 1650, 2380), 150, 320),
+    "womens-wilderness": ("0285928e76f13673347b.png", None, None, 0, 0),
+}
+
+
+def extend(crop, width, height, blur, feather):
+    """Scale `crop` to `height`, then extend to `width` with a mirrored blurred backdrop."""
+    scale = height / crop.height
+    scene = crop.resize((round(crop.width * scale), height), Image.LANCZOS)
+    pad = (width - scene.width) // 2
+    if pad <= 0:
+        return scene.resize((width, height), Image.LANCZOS)
+    mirrored = Image.new("RGB", (width, height))
+    mirrored.paste(scene, (pad, 0))
+    left = ImageOps.mirror(scene.crop((0, 0, min(pad, scene.width), height)))
+    right = ImageOps.mirror(scene.crop((scene.width - min(pad, scene.width), 0, scene.width, height)))
+    mirrored.paste(left, (pad - left.width, 0))
+    mirrored.paste(right, (pad + scene.width, 0))
+    # Fill any remaining sliver with edge colour so blur never samples black.
+    soft = mirrored.filter(ImageFilter.GaussianBlur(blur))
+    mask = Image.new("L", (width, height), 0)
+    px = mask.load()
+    x0, x1 = pad, pad + scene.width
+    for x in range(x0, x1):
+        a = min(1.0, (x - x0) / feather, (x1 - 1 - x) / feather)
+        v = round(255 * max(0.0, a))
+        for y in range(height):
+            px[x, y] = v
+    canvas = soft.copy()
+    sharp = Image.new("RGB", (width, height))
+    sharp.paste(scene, (pad, 0))
+    canvas.paste(sharp, (0, 0), mask)
+    return canvas
+
+
+def womens_wilderness_scene(img, pad=520):
+    """Wide, clean desk scene: iMac + phone kept sharp, side clutter replaced.
+
+    The portrait photo has a succulent and book on the left and a plant and
+    mouse on the right. Those are painted out with the wall/desk colour sampled
+    row by row, and the wall and desk are extended sideways.
+    """
+    sw, sh = img.size
+    px = img.load()
+    desk_top = 2095                      # wall -> desk surface row
+    left, right = 118, 1727              # sharp iMac span (bezel edges 146..1728)
+
+    def row_mean(y, x0, x1):
+        vals = [px[x, y] for x in range(x0, x1)]
+        return tuple(round(sum(v[i] for v in vals) / len(vals)) for i in range(3))
+
+    # Wall colour per row from clean columns left of the iMac (above the
+    # succulent), held constant below it; smoothed so no streaks appear.
+    def smooth(rows, r):
+        out = []
+        for y in range(len(rows)):
+            seg = rows[max(0, y - r): y + r + 1]
+            out.append(tuple(round(sum(c[i] for c in seg) / len(seg)) for i in range(3)))
+        return out
+
+    far = [row_mean(y, 40, 90) for y in range(sh)]
+    near = [row_mean(y, 133, 143) for y in range(sh)]
+    for y in range(1700, sh):               # below the succulent keep the last clean wall row
+        far[y], near[y] = far[1699], near[1699]
+    far, near = smooth(far, 30), smooth(near, 12)
+    desk = [row_mean(y, 580, 604) for y in range(sh)]
+    desk_right = [row_mean(y, 1560, 1600) for y in range(sh)]
+
+    def offset(rows_a, rows_b, y0, y1):
+        n = y1 - y0
+        return tuple(round(sum(rows_a[y][i] - rows_b[y][i] for y in range(y0, y1)) / n) for i in range(3))
+
+    # The right side is lit slightly differently; measure the offset on clean rows.
+    near_off = offset([row_mean(y, 1731, 1741) for y in range(sh)], near, 1000, 1240)
+    far_off = offset([row_mean(y, 1745, 1800) for y in range(sh)], far, 1000, 1240)
+    desk_off = offset(desk_right, desk, 2250, 2385)
+
+    def shift(c, off):
+        return tuple(max(0, min(255, c[i] + off[i])) for i in range(3))
+
+    def side_fill(width, near_rows, far_rows, desk_rows, iMac_on_right):
+        """Wall blends from the shadowed colour at the iMac to open-wall colour; desk rows are flat."""
+        fill = Image.new("RGB", (width, sh))
+        dd = ImageDraw.Draw(fill)
+        for x in range(width):
+            dist = (width - 1 - x) if iMac_on_right else x
+            t = min(1.0, dist / 360) ** 0.7
+            for y in range(desk_top):
+                n, f = near_rows[y], far_rows[y]
+                dd.point((x, y), fill=tuple(round(n[i] + (f[i] - n[i]) * t) for i in range(3)))
+        for y in range(desk_top, sh):
+            dd.line((0, y, width, y), fill=desk_rows[y])
+        return fill
+
+    canvas = Image.new("RGB", (sw + 2 * pad, sh))
+    canvas.paste(side_fill(pad + left + FEATHER, near, far, desk, True), (0, 0))   # +FEATHER: sits under the feathered edge
+    canvas.paste(
+        side_fill(
+            canvas.width - (pad + right) + 5,
+            [shift(c, near_off) for c in near],
+            [shift(c, far_off) for c in far],
+            [shift(c, desk_off) for c in desk],
+            False,
+        ),
+        (pad + right - 5, 0),
+    )
+
+    work = img.copy()
+    wd = ImageDraw.Draw(work)
+    for y in range(desk_top, sh):               # book (left)
+        wd.line((left, y, 585, y), fill=desk[y])
+    for y in range(2240, 2390):                 # mouse (right)
+        wd.line((1640, y, right, y), fill=desk_right[y])
+    sharp = work.crop((left, 0, right, sh))
+    mask = Image.new("L", sharp.size, 255)
+    md = ImageDraw.Draw(mask)
+    for i in range(FEATHER):
+        md.line((i, 0, i, sh), fill=round(255 * i / FEATHER))
+        md.line((sharp.width - 1 - i, 0, sharp.width - 1 - i, sh), fill=round(255 * min(1, i / 5)))
+    canvas.paste(sharp, (pad + left, 0), mask)
+    return canvas
+
+
+def render(slug):
+    src, desk_box, mob_box, blur, feather = SOURCES[slug]
+    img = Image.open(ASSETS / src).convert("RGB")
+    if slug == "womens-wilderness":
+        scene = womens_wilderness_scene(img)
+        cx = 520 + (146 + 1728) // 2           # iMac centre in scene coordinates
+        top, bottom = 830, 2410
+        half = round((bottom - top) * 16 / 9 / 2)
+        hero = scene.crop((cx - half, top, cx + half, bottom)).resize((W, H), Image.LANCZOS)
+        mtop, mbottom, mhalf = 600, 2540, 1000          # whole iMac, near-square for phones
+        mobile = scene.crop((cx - mhalf, mtop, cx + mhalf, mbottom)).resize((MW, round(MW * (mbottom - mtop) / (2 * mhalf))), Image.LANCZOS)
+    else:
+        hero = extend(img.crop(desk_box), W, H, blur=blur, feather=feather)
+        mobile = img.crop(mob_box).resize((MW, MH), Image.LANCZOS)
+    hero.save(ASSETS / f"{slug}-hero.webp", quality=92, method=6)
+    hero.save(ASSETS / f"{slug}-hero.jpg", quality=94, subsampling=0, optimize=True)
+    hero.resize((1600, 900), Image.LANCZOS).save(ASSETS / f"{slug}-hero-1600.webp", quality=92, method=6)
+    mobile.save(ASSETS / f"{slug}-hero-mobile.webp", quality=92, method=6)
+
+
+if __name__ == "__main__":
+    for name in SOURCES:
+        render(name)

@@ -189,13 +189,14 @@ class BaselineTests(unittest.TestCase):
             summary_figure.figcaption.get_text(strip=True),
             "It is a great technique for stakeholders to digest complex data in an easy-to-understand overview.",
         )
-        self.assertEqual(soup.select_one("h1.process-section-title.title").get_text(strip=True), "Driving Traffic to Pet Care Resources Through Homepage Redesign")
+        self.assertEqual(soup.select_one("h1#case-title").get_text(strip=True), "Driving Traffic to Pet Care Resources Through Homepage Redesign")
+        self.assert_shared_case_header(soup, "sarinc")
         self.assertEqual(len(soup.select("section.process .ww-copy")), 2)
         self.assertIsNotNone(soup.select_one("section.takeaway .ww-copy"))
         ww_version = hashlib.sha256((ROOT / "assets/womens-wilderness.css").read_bytes()).hexdigest()[:12]
         self.assertIsNotNone(soup.select_one(f'link[href="/assets/womens-wilderness.css?v={ww_version}"]'))
         for label in ("My Role", "My deliverables", "Duration"):
-            self.assertIsNotNone(soup.find("h6", string=lambda value: value and value.strip() == label).find("strong"))
+            self.assertIsNotNone(soup.find("dt", string=lambda value: value and value.strip().lower() == label.lower()))
         analysis = soup.find("h3", string="Exploring solutions")
         first = analysis.find_next_sibling("p")
         table = first.find_next_sibling("figure").select_one("img")
@@ -534,7 +535,7 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("These early concepts helped the team understand my ideas.", soup.select_one(".step-concept").get_text())
         self.assertEqual(soup.select_one(".step-concept .step-spoiler").get_text(), "Spoiler alert: I’ll explain why the widget isn’t in our final solution.")
         self.assertEqual(soup.select(".step-testing-number")[1].get_text(), "02 / MENU-BAR COUNTDOWN")
-        css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        css = (ROOT / "assets/step-by-step-case-study.css").read_text() + (ROOT / "assets/case-study-header.css").read_text()
         self.assertNotIn(".step-definition", css)
 
         requirement_style = css.split(".step-insight .step-requirement {", 1)[1].split("}", 1)[0]
@@ -552,6 +553,20 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("height: auto", css.split(".step-hero-art img {", 1)[1].split("}", 1)[0])
         self.assertNotIn("min(64vw, 660px)", css)
         self.assertNotIn("max-height: 610px", css)
+
+    def assert_shared_case_header(self, soup, slug):
+        self.assertIsNone(soup.select_one("header.section.top"))
+        self.assertIsNotNone(soup.select_one(".step-case .step-hero-art picture img"))
+        self.assertGreaterEqual(len(soup.select(".step-project-facts > div")), 4)
+        self.assertIsNotNone(soup.select_one(".step-kicker"))
+        hv = hashlib.sha256((ROOT / "assets/case-study-header.css").read_bytes()).hexdigest()[:12]
+        self.assertIsNotNone(soup.select_one(f'link[href="/assets/case-study-header.css?v={hv}"]'))
+        for suffix in (".jpg", ".webp", "-1600.webp", "-mobile.webp"):
+            self.assertTrue((ROOT / f"assets/{slug}-hero{suffix}").exists())
+
+    def test_women_wilderness_uses_shared_case_header(self):
+        soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
+        self.assert_shared_case_header(soup, "womens-wilderness")
 
     def test_step_by_step_reading_measure_and_copy_polish(self):
         soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
@@ -596,7 +611,7 @@ class BaselineTests(unittest.TestCase):
         self.assertNotIn("Across five rounds", text)
         self.assertNotIn("Read the walkthrough", text)
         self.assertEqual(soup.select_one(".step-spoiler strong").get_text(), "Spoiler alert:")
-        css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        css = (ROOT / "assets/step-by-step-case-study.css").read_text() + (ROOT / "assets/case-study-header.css").read_text()
         evidence_style = css.split(".step-research-evidence {", 1)[1].split("}", 1)[0]
         map_width = re.search(r"max-width:\s*(\d+)px", evidence_style)
         self.assertIsNotNone(map_width)
