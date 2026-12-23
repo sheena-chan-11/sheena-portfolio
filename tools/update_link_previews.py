@@ -34,10 +34,6 @@ PAGES = {
         "Small Angel Rescue | Sheena Chan",
         "A UX design case study on driving traffic to pet-care resources through a mobile-first nonprofit homepage redesign.",
     ),
-    "project/petpal/index.html": (
-        "Petpal | Sheena Chan",
-        "Explore Sheena Chan’s Petpal design project.",
-    ),
 }
 
 

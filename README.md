@@ -27,8 +27,8 @@ python3 -m venv .venv
 
 ## Scope
 
-Seven pages: home, about, project listing, SARINC, Women's Wilderness, PetPal,
-and Step by Step.
+Six public pages: home, about, project listing, SARINC, Women's Wilderness,
+and Step by Step. PetPal is archived (see below).
 Images, CSS, JavaScript, and CSS-referenced fonts are copied locally.
 The original WebFont loader still loads Google Fonts externally.
 Webflow interactions remain in place; this is a baseline, not a framework rewrite.
@@ -38,7 +38,7 @@ integrity hashes.
 
 ## Current portfolio
 
-- All seven pages provide explicit link-preview titles, descriptions, canonical
+- All six public pages provide explicit link-preview titles, descriptions, canonical
   `sheenachan.com` URLs, and a 1200×630 social image. Rebuild the image with
   `tools/render_social_preview.py` (Pillow), then run
   `python3 tools/update_link_previews.py` to refresh metadata/image hashes.
@@ -55,8 +55,10 @@ integrity hashes.
   the same padded purple hover/keyboard-focus overlay with wrapping text
   (22px title, 18px description, 16px project type; 21/17/15px on narrow phones).
   Step by Step's card links to the published case study.
-- PetPal is unlisted, not access-restricted: `/project/petpal/` remains available.
-  Its original YouTube embed URL is restored instead of the captured `.bin`.
+- PetPal is archived and not published: its page and PetPal-only images live in
+  `archive/petpal/` (outside `public/`), so `/project/petpal/` returns 404.
+- Case studies end with outlined Prev/Next Project buttons (no grid button),
+  looping Step by Step → Women's Wilderness → SARINC → Step by Step.
 - `/project/step-by-step/` presents the owner's Figma case-study content,
   original research visuals, and a prototype walkthrough. Project media
   provenance is in `IMAGE_CREDITS.md`.

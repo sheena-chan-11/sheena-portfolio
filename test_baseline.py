@@ -12,8 +12,8 @@ ROOT = Path(__file__).parent / "public"
 
 
 class BaselineTests(unittest.TestCase):
-    def test_all_seven_pages_available(self):
-        self.assertEqual(len(list(ROOT.rglob("*.html"))), 7)
+    def test_all_six_pages_available(self):
+        self.assertEqual(len(list(ROOT.rglob("*.html"))), 6)
 
     def test_local_links_and_assets_exist(self):
         for page in ROOT.rglob("*.html"):
@@ -86,13 +86,25 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(linkedin["target"], "_blank")
         self.assertIn("noopener", linkedin["rel"])
 
-    def test_petpal_unlisted_but_details_remain(self):
-        for name in ("index.html", "latestprojects/index.html", "aboutme/index.html"):
-            soup = BeautifulSoup((ROOT / name).read_text(), "html.parser")
-            self.assertFalse(soup.select('a.project-img[href="/project/petpal"]'))
-        soup = BeautifulSoup((ROOT / "project/petpal/index.html").read_text(), "html.parser")
-        self.assertIn("Petpal", soup.get_text())
-        self.assertEqual(soup.select_one("iframe")["src"], "https://www.youtube.com/embed/n8pjDvbowCI")
+    def test_petpal_archived_not_public(self):
+        self.assertFalse((ROOT / "project/petpal").exists())
+        archived = BeautifulSoup((ROOT.parent / "archive/petpal/index.html").read_text(), "html.parser")
+        self.assertIn("Petpal", archived.get_text())
+        for page in ROOT.rglob("*.html"):
+            self.assertNotIn("/project/petpal", page.read_text())
+
+    def test_case_study_bottom_nav(self):
+        expected = {
+            "step-by-step": ("/project/sarinc", "/project/womens-wilderness"),
+            "womens-wilderness": ("/project/step-by-step", "/project/sarinc"),
+            "sarinc": ("/project/womens-wilderness", "/project/step-by-step"),
+        }
+        for slug, (prev, nxt) in expected.items():
+            soup = BeautifulSoup((ROOT / f"project/{slug}/index.html").read_text(), "html.parser")
+            nav = soup.select_one(".button-container.project-page")
+            self.assertIsNone(nav.select_one(".grid-button-wrapper"))
+            links = {a.get_text(strip=True): a["href"] for a in nav.select("a.outlined-btn:not(.w-condition-invisible)")}
+            self.assertEqual(links, {"Prev Project": prev, "Next Project": nxt})
 
     def test_new_project_available_in_all_lists(self):
         for name in ("index.html", "latestprojects/index.html", "aboutme/index.html"):
@@ -114,7 +126,7 @@ class BaselineTests(unittest.TestCase):
             soup.h1.get_text(),
             "Helping U.S. College Students Build Movement Breaks into Daily Life",
         )
-        self.assertEqual(soup.select_one(".project-page .grid-button-wrapper")["href"], "/latestprojects")
+        self.assertEqual(soup.select_one(".project-page a.outlined-btn")["href"], "/project/sarinc")
 
     def test_requested_project_order(self):
         expected = ["/project/step-by-step/", "/project/womens-wilderness", "/project/sarinc"]

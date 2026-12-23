@@ -236,5 +236,4 @@
   .project-page .outlined-btn .filled-btn-text { transition: color .3s ease; }
   .project-page .outlined-btn:hover .filled-btn-overlay, .project-page .outlined-btn:focus-visible .filled-btn-overlay { width: 100%; }
   .project-page .outlined-btn:hover .filled-btn-text, .project-page .outlined-btn:focus-visible .filled-btn-text { color: #fff; }
-  .project-page .grid-button-wrapper:hover .grid-btn-tooltip, .project-page .grid-button-wrapper:focus-visible .grid-btn-tooltip { display: block; opacity: 1; }
 }
