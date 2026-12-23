@@ -15,6 +15,7 @@ FEATHER = 28                # px of overlap between the sharp scene and its exte
 MW, MH = 1200, 1392         # same mobile canvas as Step by Step
 
 DECOR_FEATHER = 60
+FULL_SCENE = True          # use the complete wide scene with the real screen dropped in
 KEEP_DECOR = True          # Women's Wilderness: keep the original desk decoration
 SOURCES = {
     # slug: (source png, desktop crop box, mobile crop box, backdrop blur, feather)
@@ -150,10 +151,44 @@ def womens_wilderness_scene(img, pad=520, keep_decor=False):
     return canvas
 
 
+def ww_full_scene(crop_y0, out_w, out_h):
+    """Complete (wider) desk scene with a blank iMac; drop in the real site screen and phone.
+
+    The scene photo is 500px square, so it is upscaled and lightly sharpened; the
+    iMac face and the phone come from the hi-res mockup so the screen stays crisp.
+    """
+    scene = Image.open(ASSETS / "ww-scene-full.jpg").convert("RGB")
+    mock = Image.open(ASSETS / "ww-mockup-2.png").convert("RGB")
+    phone_src = mock.copy()                      # keep the phone before it is painted off the bezel
+    md = ImageDraw.Draw(mock)
+    for y in range(1800, 1869):                  # the mockup phone overlaps the bezel: restore it
+        md.line((1236, y, 1446, y), fill=mock.getpixel((1200, y)))
+    k = out_w / scene.width
+    base = scene.resize((out_w, round(scene.height * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
+    # iMac face (bezel + screen) in the scene: x 164..450, y 170..339 (500px space)
+    fx0, fy0, fx1, fy1 = (round(v * k) for v in (164, 170, 451, 340))
+    face = mock.crop((146, 931, 1729, 1866)).resize((fx1 - fx0, fy1 - fy0), Image.LANCZOS)
+    fm = Image.new("L", face.size, 0)
+    ImageDraw.Draw(fm).rounded_rectangle((0, 0, face.width - 1, face.height - 1), radius=max(2, round(6 * k)), fill=255)
+    base.paste(face, (fx0, fy0), fm)
+    # phone, mapped with the same scale as the face
+    sx = (fx1 - fx0) / (1729 - 146)
+    ph = phone_src.crop((1244, 1838, 1438, 2228))
+    ph = ph.resize((round(ph.width * sx), round(ph.height * sx)), Image.LANCZOS)
+    pm = Image.new("L", ph.size, 0)
+    ImageDraw.Draw(pm).rounded_rectangle((round(3 * sx), 0, ph.width - round(3 * sx), ph.height - round(3 * sx)), radius=round(42 * sx), fill=255)
+    base.paste(ph, (round(360 * k), round(420 * k) - ph.height), pm)   # standing on the desk, right of the keyboard
+    top = round(crop_y0 * k)
+    return base.crop((0, top, out_w, top + out_h))
+
+
 def render(slug):
     src, desk_box, mob_box, blur, feather = SOURCES[slug]
     img = Image.open(ASSETS / src).convert("RGB")
-    if slug == "womens-wilderness":
+    if slug == "womens-wilderness" and FULL_SCENE:
+        hero = ww_full_scene(152, W, H)
+        mobile = ww_full_scene(15, MW, round(MW * 485 / 500))
+    elif slug == "womens-wilderness":
         pad = 700
         scene = womens_wilderness_scene(img, pad=pad, keep_decor=KEEP_DECOR)
         cx = pad + (146 + 1728) // 2           # iMac centre in scene coordinates
