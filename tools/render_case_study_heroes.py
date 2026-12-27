@@ -204,26 +204,52 @@ def ww_full_scene(crop_y0, out_w, out_h):
     return base.crop((0, top, out_w, top + out_h))
 
 
-def ww_thumbnail(mock, x0=400, x1=1400, top=198):
-    """Portrait (700:1000) thumbnail: crop the iMac + phone, extend the wall above and the desk below."""
-    cw = x1 - x0
+def ww_thumbnail(mock, x0=400, x1=1400, side=120, device_mid=515):
+    """Portrait (700:1000) thumbnail with empty wall/desk either side of the devices.
+
+    The iMac + phone crop is extended above (wall), below (desk front) and to both sides by
+    stretching the edge rows/columns and blurring them (never mirrored content). The devices'
+    vertical middle (`device_mid`, px in the mockup) is placed at the middle of the card so the
+    three home-page thumbnails line up.
+    """
+    cw0 = x1 - x0
+    mh = 898                      # stop above the desk's front edge so the wood surface can continue downwards
+    cw = cw0 + 2 * side
     ch = round(cw * 1712 / 1200)
-    bottom = ch - mock.height - top
-    crop = mock.crop((x0, 0, x1, mock.height))
-    canvas = Image.new("RGB", (cw, ch))
-    canvas.paste(crop, (0, top))
-    # Extend with the edge rows stretched and blurred (a clean wall / plain wood), never mirrored content.
-    def stretch(rows, height):
-        strip = rows.resize((cw, 1), Image.BOX).filter(ImageFilter.GaussianBlur(40)).resize((cw, height))
+    top = round(ch / 2 - device_mid)
+    bottom = ch - mh - top
+    crop = mock.crop((x0, 0, x1, mh))
+    col = Image.new("RGB", (cw0, ch))
+    col.paste(crop, (0, top))
+
+    def stretch(img, size, horizontal):
+        w, h = img.size
+        blur = 40
+        strip = img.resize((w, 1) if not horizontal else (1, h), Image.BOX)
+        strip = strip.filter(ImageFilter.GaussianBlur(blur)).resize(size)
         return strip.filter(ImageFilter.GaussianBlur(20))
-    canvas.paste(stretch(crop.crop((0, 0, cw, 6)), top), (0, 0))
-    canvas.paste(stretch(crop.crop((0, mock.height - 6, cw, mock.height)), bottom), (0, top + mock.height))
-    # soften the seams
-    seam = canvas.filter(ImageFilter.GaussianBlur(14))
-    for y0 in (top, top + mock.height):
+
+    col.paste(stretch(crop.crop((0, 0, cw0, 6)), (cw0, top), False), (0, 0))
+    col.paste(stretch(crop.crop((0, mh - 14, cw0, mh - 8)), (cw0, bottom), False), (0, top + mh))
+    seam = col.filter(ImageFilter.GaussianBlur(14))
+    for y0 in (top, top + mh):
+        m = Image.new("L", col.size, 0)
+        ImageDraw.Draw(m).rectangle((0, y0 - 14, cw0, y0 + 14), fill=200)
+        col.paste(seam, (0, 0), m.filter(ImageFilter.GaussianBlur(8)))
+
+    canvas = Image.new("RGB", (cw, ch))
+    canvas.paste(col, (side, 0))
+    # side margins: edge columns (blurred vertically a little) stretched outwards, fading in over the seam
+    for edge, dx in ((0, 0), (cw0 - 8, side + cw0)):
+        strip = col.crop((edge, 0, edge + 8, ch)).resize((1, ch), Image.BOX) if False else col.crop((edge, 0, edge + 8, ch))
+        strip = strip.resize((1, ch), Image.BOX).filter(ImageFilter.GaussianBlur(1)) if False else strip.resize((1, ch), Image.BOX)
+        fill = strip.resize((side, ch)).filter(ImageFilter.GaussianBlur(18))
+        canvas.paste(fill, (dx, 0))
+    seam2 = canvas.filter(ImageFilter.GaussianBlur(12))
+    for x0s in (side, side + cw0):
         m = Image.new("L", canvas.size, 0)
-        ImageDraw.Draw(m).rectangle((0, y0 - 14, cw, y0 + 14), fill=200)
-        canvas.paste(seam, (0, 0), m.filter(ImageFilter.GaussianBlur(8)))
+        ImageDraw.Draw(m).rectangle((x0s - 10, 0, x0s + 10, ch), fill=190)
+        canvas.paste(seam2, (0, 0), m.filter(ImageFilter.GaussianBlur(7)))
     return canvas.resize((1200, 1712), Image.LANCZOS)
 
 
