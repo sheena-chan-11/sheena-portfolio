@@ -204,7 +204,7 @@ def ww_full_scene(crop_y0, out_w, out_h):
     return base.crop((0, top, out_w, top + out_h))
 
 
-def ww_thumbnail(mock, x0=370, x1=1430, top=450):
+def ww_thumbnail(mock, x0=400, x1=1400, top=198):
     """Portrait (700:1000) thumbnail: crop the iMac + phone, extend the wall above and the desk below."""
     cw = x1 - x0
     ch = round(cw * 1712 / 1200)
