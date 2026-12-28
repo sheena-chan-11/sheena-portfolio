@@ -231,7 +231,7 @@ def ww_thumbnail(mock, x0=290, x1=1560, B=520, F=130):
     row0_nf[FL:FR] = row0[FL-1]*(1-t) + row0[FR]*t
     # wall colour without the frame, for above the frame top
     # vertical profile of the frame's bottom edge (photo->mat->bar->wall), flipped for the top edge
-    prof = m[188:264, 1300:1440].mean(1)[::-1]   # row 0 = wall side, last = photo edge
+    prof = m[198:264, 1300:1440].mean(1)[::-1]   # row 0 = wall side, last = plain mat (no photo edge line)
     ftop = T - F - len(prof)                     # canvas row where the band starts
     top = np.zeros((T, W, 3), np.float32)
     for i in range(T):
@@ -245,6 +245,10 @@ def ww_thumbnail(mock, x0=290, x1=1560, B=520, F=130):
             sky = hblur(row0[920:1508], 40)[42:-42]
             w = min(1.0, d / 25)
             top[i, 962:1466] = sky * w + row0[962:1466] * (1 - w)
+            k = j - len(prof)
+            if 0 <= k < 14:  # soft hand-off from the white mat into the pale sky
+                t = (k + 1) / 15
+                top[i, 962:1466] = prof[-1] * (1 - t) + top[i, 962:1466] * t
         if 0 <= j < len(prof):
             p = prof[j]
             # outer edge + horizontal bar span the full frame width
