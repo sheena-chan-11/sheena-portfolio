@@ -1088,7 +1088,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(len(soup.select(".ww-shot-wrap")), 4)
         self.assertEqual(len(soup.select(".ww-comparison .ww-callout")), 6)
         self.assertEqual(len(soup.select(".ww-key-insights li")), 3)
-        self.assertIn("registration status", soup.select_one(".ww-benchmark-summary").get_text())
+        self.assertEqual(soup.select_one(".ww-benchmark-summary").get_text(), "Overall: Both platforms provide a clear way to navigate the outdoor programs from the homepage, with Backcountry Beauties excelling in task speed and Women’s Wilderness leading in ease of use.")
         self.assertIn("border: 1px solid #e6b725; pointer-events: none", (ROOT / "assets/womens-wilderness.css").read_text())
         self.assertIn('color: #08082c; font: 400 16px/1.6 "PT Sans"', (ROOT / "assets/womens-wilderness.css").read_text())
         rows = soup.select(".ww-benchmark tbody tr")
