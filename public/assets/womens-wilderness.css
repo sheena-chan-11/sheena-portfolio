@@ -538,6 +538,6 @@
 .ww-benchmark th { font-weight: 700; }
 .ww-grade { display: inline-block; min-width: 32px; padding: 4px 6px; text-align: center; border-radius: 4px; font-weight: 700; }
 .ww-grade-a { background: #00c39a; color: #08082c; }
-.ww-grade-b { background: #176139; color: #fff; }
+.ww-grade-b { background: #c7f3e8; color: #075c4b; }
 .ww-copy .ww-benchmark .ww-benchmark-legend { margin: 12px 0 0; color: #5c5872; font: 400 14px/1.5 "PT Sans", sans-serif; }
 .ww-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

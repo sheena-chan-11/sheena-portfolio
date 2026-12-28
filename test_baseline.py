@@ -1084,6 +1084,8 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual([r.th.get_text(strip=True) for r in rows], ["Time on task", "Task success", "Ease of use"])
         self.assertEqual([[cell.get_text(strip=True) for cell in row.select("td")] for row in rows], [["B", "A"], ["B", "B"], ["A", "B"]])
         self.assertIn("C: 46–70% Okay", soup.select_one(".ww-benchmark-legend").get_text())
+        css = (ROOT / "assets/womens-wilderness.css").read_text()
+        self.assertIn(".ww-grade-b { background: #c7f3e8; color: #075c4b; }", css)
 
     def test_womens_wilderness_reference_phone_frame(self):
         metadata = json.loads((ROOT.parent / "content/sources/womens-wilderness-video-frames.json").read_text())
