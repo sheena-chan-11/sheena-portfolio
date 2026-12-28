@@ -678,7 +678,8 @@ class BaselineTests(unittest.TestCase):
         ):
             self.assertIn(phrase, text)
         self.assertEqual(len(soup.select(".ww-comparison > li")), 3)
-        self.assertEqual(len(soup.select("#challenge .ww-copy > ol > li")), 3)
+        self.assertEqual([h.get_text() for h in soup.select("#challenge .ww-limitation h3")], ["Compare more organizations", "Include parents", "Test the recommendations"])
+        self.assertEqual(len(soup.select("#challenge .ww-limitation p")), 3)
         self.assertEqual(len(soup.select(".ww-copy h4")), 3)
         self.assertEqual(soup.select_one("#challenge h2").get_text(strip=True), "Limitations")
         self.assertIsNotNone(soup.h1)

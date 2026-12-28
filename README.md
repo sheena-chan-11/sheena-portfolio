@@ -87,6 +87,8 @@ integrity hashes.
   with an evidence panel; the table is capped at 520px wide. The first caption explains how the
   coding identified participants with similar thoughts, actions, or feelings.
   Both images open full-size.
+- The Women’s Wilderness Limitations section uses the same responsive three-card
+  reflection layout as Step by Step.
 - The two competitive program-preview screenshots use exterior-transparent
   phone derivatives placed side by side. White website UI inside the phones is
   retained; annotation rectangles are recolored yellow and retained in full,

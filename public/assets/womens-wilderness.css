@@ -599,3 +599,10 @@
   .ww-benchmark, .ww-synthesis-layout { grid-template-columns: 1fr; gap: 24px; }
   .ww-synthesis-layout { padding: 18px; }
 }
+
+/* Reflection cards match the Step by Step case study. */
+.ww-limitations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.ww-limitation { padding: 24px; background: #fff; border: 1px solid #e7e1f3; border-radius: 10px; }
+.project-info-value.content.ww-copy .ww-limitation h3 { margin: 0 0 10px; font-size: 18px; }
+.project-info-value.content.ww-copy .ww-limitation p { margin: 0; font-size: 16px; line-height: 1.6; }
+@media (max-width: 767px) { .ww-limitations { grid-template-columns: 1fr; } }
