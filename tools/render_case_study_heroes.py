@@ -204,106 +204,81 @@ def ww_full_scene(crop_y0, out_w, out_h):
     return base.crop((0, top, out_w, top + out_h))
 
 
-def ww_thumbnail(mock, x0=260, x1=1560, side=140, mh=870, desk_y=780):
-    """Portrait thumbnail from the landscape laptop mockup.
+def ww_thumbnail(mock, x0=290, x1=1560, B=200, F=130):
+    """Portrait thumbnail showing the whole laptop and phone.
 
-    Devices stay sharp. Empty portrait space is a painted wall and continued wood
-    desk (no blurred stretch).
+    The landscape mockup is extended upward (out-of-focus wall plus the framed
+    mountain print, given a proper top edge) and downward (desk continued with
+    growing foreground blur), then cropped to the 1200x1712 card.
     """
-    crop = mock.crop((x0, 0, x1, mh)).convert("RGB")
-    cw0 = crop.width
-    cw = cw0 + 2 * side
+    import numpy as np
+    m = np.asarray(mock).astype(np.float32)
+    H, W, _ = m.shape
+    cw = x1 - x0
     ch = round(cw * 1712 / 1200)
-    top = max(80, round((ch - mh) * 0.38))
-    if top + mh > ch - 90:
-        top = ch - mh - 90
+    T = ch - H - B
+    rng = np.random.default_rng(1)
+    # --- top: stretch row 0 upward, smoothing horizontally with distance ---
+    row0 = m[0:4].mean(0)                      # (W,3)
+    def hblur(row, r):
+        if r < 1: return row
+        k = np.ones(int(r)*2+1)/ (int(r)*2+1)
+        pad = np.pad(row, ((int(r),int(r)),(0,0)), mode='edge')
+        return np.stack([np.convolve(pad[:,c], k, mode='valid') for c in range(3)],1)
+    FL, FR = 890, 1543
+    row0_nf = row0.copy()
+    t = np.linspace(0, 1, FR-FL)[:, None]
+    row0_nf[FL:FR] = row0[FL-1]*(1-t) + row0[FR]*t
+    # wall colour without the frame, for above the frame top
+    # vertical profile of the frame's bottom edge (photo->mat->bar->wall), flipped for the top edge
+    prof = m[188:264, 1300:1440].mean(1)[::-1]   # row 0 = wall side, last = photo edge
+    ftop = T - F - len(prof)                     # canvas row where the band starts
+    top = np.zeros((T, W, 3), np.float32)
+    for i in range(T):
+        j = i - ftop
+        r = min(40, (T - i) * 0.15)
+        top[i] = hblur(row0_nf, r)
+        if j >= 0:
+            frame = hblur(row0, 1)
+            top[i, FL:FR] = frame[FL:FR]
+            d = T - i
+            sky = hblur(row0[920:1508], 40)[42:-42]
+            w = min(1.0, d / 25)
+            top[i, 962:1466] = sky * w + row0[962:1466] * (1 - w)
+        if 0 <= j < len(prof):
+            p = prof[j]
+            # outer edge + horizontal bar span the full frame width
+            if j < 22:
+                top[i, 895:1538] = p
+            else:  # mat/photo edge rows: only inside the vertical bars
+                top[i, 912:1517] = p
+    # soften the synthetic frame edges like the out-of-focus original
+    topimg = Image.fromarray(np.clip(top,0,255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))
+    top = np.asarray(topimg).astype(np.float32)
+    # gentle vertical falloff (slightly darker toward the top) + grain
+    fall = (1 - 0.035 * (1 - np.arange(T)/T))[:, None, None]
+    top = top * fall + rng.normal(0, 1.2, top.shape)
 
-    def avg(box):
-        return mock.crop(box).resize((1, 1), Image.BOX).getpixel((0, 0))
+    # --- bottom: continue the desk with growing magnification (closer to camera) ---
+    bot = np.zeros((B, W, 3), np.float32)
+    strip = m[900:H]
+    sl = strip.shape[0]
+    for d in range(B):
+        # mirror back into the strip, magnifying progressively
+        s = 1 + d / 90
+        y = (d / s) % (2*sl)
+        y = y if y < sl else 2*sl - y
+        src = H - 1 - y
+        a = src - int(src)
+        lo = int(src); hi = min(H-1, lo+1)
+        bot[d] = hblur(m[lo]*(1-a) + m[hi]*a, min(45, 3 + d * 0.3))
+    botimg = Image.fromarray(np.clip(bot,0,255).astype(np.uint8))
+    bot = np.asarray(botimg.filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32)
+    bot = bot * (1 - 0.06*(np.arange(B)/B))[:, None, None] + rng.normal(0, 1.5, bot.shape)
 
-    wall_l, wall_r = avg((500, 4, 680, 18)), avg((1480, 4, 1620, 18))
-    wall_mid = tuple(round((wall_l[i] + wall_r[i]) / 2) for i in range(3))
-
-    canvas = Image.new("RGB", (cw, ch))
-    px = canvas.load()
-    for x in range(cw):
-        t = x / max(1, cw - 1)
-        if t < 0.5:
-            u = t * 2
-            base = tuple(round(wall_l[i] + (wall_mid[i] - wall_l[i]) * u) for i in range(3))
-        else:
-            u = (t - 0.5) * 2
-            base = tuple(round(wall_mid[i] + (wall_r[i] - wall_mid[i]) * u) for i in range(3))
-        for y in range(ch):
-            v = 1.0 - 0.02 * (y / max(1, ch - 1))
-            px[x, y] = tuple(min(255, max(0, round(base[i] * v))) for i in range(3))
-
-    sh = Image.new("L", (cw, ch), 0)
-    sd = ImageDraw.Draw(sh)
-    sd.ellipse((-30, top, side + 140, top + 400), fill=16)
-    sd.ellipse((cw - side - 80, top + 30, cw + 20, top + 320), fill=12)
-    canvas = Image.composite(
-        Image.new("RGB", (cw, ch), (210, 200, 190)),
-        canvas,
-        sh.filter(ImageFilter.GaussianBlur(50)),
-    )
-
-    # Full-width desk from the photo's desk surface downward (covers side margins too).
-    desk_y0 = top + desk_y
-    desk_h = ch - desk_y0
-    wood_src = mock.crop((x0 + 40, 890, x1 - 40, 938)).resize((cw0, 48), Image.LANCZOS)
-    wood = Image.new("RGB", (cw, 48))
-    wood.paste(wood_src, (side, 0))
-
-    def tile_side(a, b, width):
-        tile = mock.crop((a, 890, b, 938)).resize((max(12, b - a), 48), Image.LANCZOS)
-        out = Image.new("RGB", (width, 48))
-        x, flip = 0, False
-        while x < width:
-            piece = ImageOps.mirror(tile) if flip else tile
-            out.paste(piece, (x, 0))
-            x += piece.width
-            flip = not flip
-        return out
-
-    wood.paste(tile_side(x0 + 40, x0 + 120, side), (0, 0))
-    wood.paste(tile_side(x1 - 120, x1 - 40, side), (side + cw0, 0))
-    desk = Image.new("RGB", (cw, desk_h))
-    dpx, wpx = desk.load(), wood.load()
-    for y in range(desk_h):
-        sy = min(47, int((y / max(1, desk_h - 1)) ** 0.9 * 47))
-        shade = 1.0 - 0.12 * (y / max(1, desk_h - 1)) ** 1.1
-        for x in range(cw):
-            c = wpx[x, sy]
-            dpx[x, y] = tuple(min(255, max(0, round(c[i] * shade))) for i in range(3))
-    canvas.paste(desk, (0, desk_y0))
-
-    # Remove the picture frame above the laptop.
-    frame_h, fade_h = 175, 24
-    crop = crop.copy()
-    wp = canvas.crop((side, top, side + cw0, top + frame_h + fade_h))
-    crop.paste(wp.crop((0, 0, cw0, frame_h)), (0, 0))
-    fade = Image.new("L", (cw0, fade_h), 0)
-    fd = ImageDraw.Draw(fade)
-    for y in range(fade_h):
-        fd.line((0, y, cw0, y), fill=round(255 * (1 - y / fade_h)))
-    crop.paste(wp.crop((0, frame_h, cw0, frame_h + fade_h)), (0, frame_h), fade)
-
-    # Soft-fade only the upper plant tips into the wall; keep desk/books opaque.
-    side_fade = Image.new("L", crop.size, 255)
-    sfd = ImageDraw.Draw(side_fade)
-    for i in range(16):
-        a = round(255 * (i / 16))
-        sfd.line((i, 0, i, desk_y - 10), fill=a)
-        sfd.line((cw0 - 1 - i, 0, cw0 - 1 - i, desk_y - 10), fill=a)
-    canvas.paste(crop, (side, top), side_fade)
-
-    seam = canvas.filter(ImageFilter.GaussianBlur(2))
-    mask = Image.new("L", canvas.size, 0)
-    md = ImageDraw.Draw(mask)
-    md.rectangle((side, top - 1, side + cw0, top + 2), fill=100)
-    canvas = Image.composite(seam, canvas, mask.filter(ImageFilter.GaussianBlur(2)))
-    return canvas.resize((1200, 1712), Image.LANCZOS)
+    full = np.concatenate([top, m, bot], 0)[:, x0:x1]
+    img = Image.fromarray(np.clip(full, 0, 255).astype(np.uint8))
+    return img.resize((1200, 1712), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
 
 
 def render(slug):
@@ -314,9 +289,7 @@ def render(slug):
         mock = Image.open(ASSETS / "ww-laptop-mockup.png").convert("RGB")
         hero = mock.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
         mobile = mock.crop((300, 0, 1560, mock.height)).resize((MW, round(MW * mock.height / 1260)), Image.LANCZOS)
-        # Portrait crop centred on the phone with the laptop edge for context (no painted fill).
-        tw = round(651 * 1200 / 1712)
-        thumb = mock.crop((1160, 290, 1160 + tw, 941)).resize((1200, 1712), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
+        thumb = ww_thumbnail(mock)
         thumb.save(ASSETS / "womens-wilderness-thumbnail.jpg", quality=90, optimize=True)
         thumb.resize((600, 856), Image.LANCZOS).save(ASSETS / "womens-wilderness-thumbnail-600.jpg", quality=90, optimize=True)
     elif slug == "womens-wilderness" and FULL_SCENE:
