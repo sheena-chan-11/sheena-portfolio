@@ -1097,6 +1097,8 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("C: 46–70% Okay", soup.select_one(".ww-benchmark-legend").get_text())
         css = (ROOT / "assets/womens-wilderness.css").read_text()
         self.assertIn(".ww-grade-b { background: #c7f3e8; color: #075c4b; }", css)
+        self.assertIn("column-gap: 40px; row-gap: 30px;", css)
+        self.assertIn("border-top: 4px solid #6d55d7", css)
 
     def test_womens_wilderness_reference_phone_frame(self):
         metadata = json.loads((ROOT.parent / "content/sources/womens-wilderness-video-frames.json").read_text())

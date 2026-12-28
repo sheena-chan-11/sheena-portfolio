@@ -577,3 +577,19 @@
   .ww-copy .ww-comparison .ww-evidence-item > a::before { right: 194px; }
 }
 @media (max-width: 380px) { .ww-callout { padding: 7px; font-size: 11px; } }
+
+/* Give the two competitors room to breathe and make the takeaway stand out. */
+.ww-comparison-media, .ww-copy .ww-program-previews .ww-evidence-grid { column-gap: 40px; row-gap: 30px; }
+.ww-key-insights {
+  border: 1px solid #c9baf2; border-top: 4px solid #6d55d7;
+  background: #eee9ff; box-shadow: 0 4px 14px rgba(65, 44, 142, .08);
+}
+.project-info-value.content.ww-copy .ww-key-insights > strong {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 12px;
+  color: #382584; font: 700 19px/1.3 "PT Sans", sans-serif;
+}
+.ww-key-insights > strong::before {
+  content: "✦"; display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 28px; height: 28px; border-radius: 50%; background: #ffdf78; color: #382584;
+  font-size: 16px;
+}
