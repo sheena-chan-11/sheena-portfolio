@@ -870,8 +870,14 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), entry["source_sha256"])
             digest = hashlib.sha256(output.read_bytes()).hexdigest()
             self.assertEqual(digest, entry["output_sha256"])
-            self.assertEqual(image["src"], "/assets/" + output.name + "?v=" + digest[:12])
+            yellow = ROOT / "assets" / output.name.replace("-transparent.png", "-yellow.png")
+            yellow_digest = hashlib.sha256(yellow.read_bytes()).hexdigest()
+            self.assertEqual(image["src"], "/assets/" + yellow.name + "?v=" + yellow_digest[:12])
             self.assertEqual(image.parent["href"], image["src"])
+            from PIL import Image
+            x, y = entry["annotation_source_bbox_half_open"][:2]
+            with Image.open(yellow) as annotated:
+                self.assertEqual(annotated.getpixel((x, y)), (230, 183, 37, 255))
             self.assertEqual((image["width"], image["height"]), ("530", "905"))
             self.assertEqual(output.read_bytes()[25], 6)  # PNG RGBA, not a white matte.
             self.assertEqual(entry["checks"]["all_four_corner_alpha"], 0)
@@ -1080,6 +1086,7 @@ class BaselineTests(unittest.TestCase):
                 self.assertIn("?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12], image["src"])
 
         self.assertEqual(len(soup.select(".ww-shot-wrap")), 4)
+        self.assertIn('color: #08082c; font: 400 16px/1.6 "PT Sans"', (ROOT / "assets/womens-wilderness.css").read_text())
         rows = soup.select(".ww-benchmark tbody tr")
         self.assertEqual([r.th.get_text(strip=True) for r in rows], ["Time on task", "Task success", "Ease of use"])
         self.assertEqual([[cell.get_text(strip=True) for cell in row.select("td")] for row in rows], [["B", "A"], ["B", "B"], ["A", "B"]])

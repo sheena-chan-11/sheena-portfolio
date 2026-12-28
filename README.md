@@ -88,7 +88,7 @@ integrity hashes.
   Both images open full-size.
 - The two competitive program-preview screenshots use exterior-transparent
   phone derivatives placed side by side. White website UI inside the phones is
-  retained; original green annotation rectangles are retained in full,
+  retained; annotation rectangles are recolored yellow and retained in full,
   including their sides outside the hardware. Reference screenshots remain
   unchanged. Mask geometry and integrity checks are in
   `content/sources/womens-wilderness-transparent-previews.json`.

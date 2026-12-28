@@ -494,7 +494,7 @@
   font: 700 16px/1.4 "PT Sans", sans-serif; letter-spacing: normal;
 }
 .ww-copy .ww-comparison :is(figure, .ww-evidence-item) > p {
-  margin: 0 0 18px; font: 400 16px/1.6 "PT Sans", sans-serif;
+  margin: 0 0 18px; color: #08082c; font: 400 16px/1.6 "PT Sans", sans-serif;
 }
 .ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a {
   display: flex; justify-content: center; padding: 14px; background: #faf8fd;
