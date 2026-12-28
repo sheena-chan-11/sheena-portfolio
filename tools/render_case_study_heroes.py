@@ -204,7 +204,7 @@ def ww_full_scene(crop_y0, out_w, out_h):
     return base.crop((0, top, out_w, top + out_h))
 
 
-def ww_thumbnail(mock, x0=400, x1=1400, side=120, device_mid=515):
+def ww_thumbnail(mock, x0=400, x1=1400, side=120, device_mid=515, mh=898, wall_cols=None, top_fade=0, side_blur=1):
     """Portrait (700:1000) thumbnail with empty wall/desk either side of the devices.
 
     The iMac + phone crop is extended above (wall), below (desk front) and to both sides by
@@ -213,7 +213,6 @@ def ww_thumbnail(mock, x0=400, x1=1400, side=120, device_mid=515):
     three home-page thumbnails line up.
     """
     cw0 = x1 - x0
-    mh = 898                      # stop above the desk's front edge so the wood surface can continue downwards
     cw = cw0 + 2 * side
     ch = round(cw * 1712 / 1200)
     top = round(ch / 2 - device_mid)
@@ -224,12 +223,31 @@ def ww_thumbnail(mock, x0=400, x1=1400, side=120, device_mid=515):
 
     def stretch(img, size, horizontal):
         w, h = img.size
-        blur = 40
+        blur = 110
         strip = img.resize((w, 1) if not horizontal else (1, h), Image.BOX)
         strip = strip.filter(ImageFilter.GaussianBlur(blur)).resize(size)
         return strip.filter(ImageFilter.GaussianBlur(20))
 
-    col.paste(stretch(crop.crop((0, 0, cw0, 6)), (cw0, top), False), (0, 0))
+    if wall_cols:
+        # The top edge crosses a picture frame, so stretching it would streak: use a plain wall gradient instead.
+        (la, lb), (ra, rb) = wall_cols
+        lc = mock.crop((la, 0, lb, 8)).resize((1, 1), Image.BOX).getpixel((0, 0))
+        rc = mock.crop((ra, 0, rb, 8)).resize((1, 1), Image.BOX).getpixel((0, 0))
+        wall = Image.new("RGB", (cw0, 1))
+        for x in range(cw0):
+            t = x / (cw0 - 1)
+            wall.putpixel((x, 0), tuple(round(lc[i] + (rc[i] - lc[i]) * t) for i in range(3)))
+        wall = wall.resize((cw0, top + top_fade)).filter(ImageFilter.GaussianBlur(30))
+        if top_fade:   # fade the picture frame into the wall
+            fade = Image.new("L", (cw0, mh), 0)
+            fd = ImageDraw.Draw(fade)
+            for y in range(top_fade):
+                fd.line((0, y, cw0, y), fill=round(255 * (1 - y / top_fade) ** 1.3))
+            crop.paste(wall.crop((0, top, cw0, top + top_fade)).resize((cw0, top_fade)), (0, 0), fade.crop((0, 0, cw0, top_fade)))
+            col.paste(crop, (0, top))
+        col.paste(wall.crop((0, 0, cw0, top)), (0, 0))
+    else:
+        col.paste(stretch(crop.crop((0, 0, cw0, 6)), (cw0, top), False), (0, 0))
     col.paste(stretch(crop.crop((0, mh - 14, cw0, mh - 8)), (cw0, bottom), False), (0, top + mh))
     seam = col.filter(ImageFilter.GaussianBlur(14))
     for y0 in (top, top + mh):
@@ -243,13 +261,13 @@ def ww_thumbnail(mock, x0=400, x1=1400, side=120, device_mid=515):
     for edge, dx in ((0, 0), (cw0 - 8, side + cw0)):
         strip = col.crop((edge, 0, edge + 8, ch)).resize((1, ch), Image.BOX) if False else col.crop((edge, 0, edge + 8, ch))
         strip = strip.resize((1, ch), Image.BOX).filter(ImageFilter.GaussianBlur(1)) if False else strip.resize((1, ch), Image.BOX)
-        fill = strip.resize((side, ch)).filter(ImageFilter.GaussianBlur(18))
+        fill = strip.filter(ImageFilter.GaussianBlur(side_blur)).resize((side, ch)).filter(ImageFilter.GaussianBlur(18))
         canvas.paste(fill, (dx, 0))
-    seam2 = canvas.filter(ImageFilter.GaussianBlur(12))
+    seam2 = canvas.filter(ImageFilter.GaussianBlur(26))
     for x0s in (side, side + cw0):
         m = Image.new("L", canvas.size, 0)
-        ImageDraw.Draw(m).rectangle((x0s - 10, 0, x0s + 10, ch), fill=190)
-        canvas.paste(seam2, (0, 0), m.filter(ImageFilter.GaussianBlur(7)))
+        ImageDraw.Draw(m).rectangle((x0s - 26, 0, x0s + 26, ch), fill=255)
+        canvas.paste(seam2, (0, 0), m.filter(ImageFilter.GaussianBlur(16)))
     return canvas.resize((1200, 1712), Image.LANCZOS)
 
 
@@ -257,11 +275,11 @@ def render(slug):
     src, desk_box, mob_box, blur, feather = SOURCES[slug]
     img = Image.open(ASSETS / src).convert("RGB")
     if slug == "womens-wilderness" and WORKSPACE_MOCKUP:
-        # Designer-supplied 16:9 workspace mockup: upscale to the hero canvas, crop a near-square mobile view.
-        mock = Image.open(ASSETS / "ww-workspace-mockup.png").convert("RGB")
+        # Designer-supplied 16:9 laptop mockup: upscale to the hero canvas, crop a mobile view, build a portrait thumbnail.
+        mock = Image.open(ASSETS / "ww-laptop-mockup.png").convert("RGB")
         hero = mock.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
-        mobile = mock.crop((400, 0, 1400, mock.height)).resize((MW, round(MW * mock.height / 1000)), Image.LANCZOS)
-        thumb = ww_thumbnail(mock)
+        mobile = mock.crop((300, 0, 1560, mock.height)).resize((MW, round(MW * mock.height / 1260)), Image.LANCZOS)
+        thumb = ww_thumbnail(mock, x0=300, x1=1580, side=110, device_mid=533, mh=930, side_blur=110, wall_cols=((560, 860), (1560, 1660)), top_fade=280)
         thumb.save(ASSETS / "womens-wilderness-thumbnail.jpg", quality=90, optimize=True)
         thumb.resize((600, 856), Image.LANCZOS).save(ASSETS / "womens-wilderness-thumbnail-600.jpg", quality=90, optimize=True)
     elif slug == "womens-wilderness" and FULL_SCENE:
