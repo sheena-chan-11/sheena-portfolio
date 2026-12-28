@@ -204,7 +204,7 @@ def ww_full_scene(crop_y0, out_w, out_h):
     return base.crop((0, top, out_w, top + out_h))
 
 
-def ww_thumbnail(mock, x0=290, x1=1560, B=200, F=130):
+def ww_thumbnail(mock, x0=290, x1=1560, B=520, F=130):
     """Portrait thumbnail showing the whole laptop and phone.
 
     The landscape mockup is extended upward (out-of-focus wall plus the framed
@@ -271,10 +271,11 @@ def ww_thumbnail(mock, x0=290, x1=1560, B=200, F=130):
         src = H - 1 - y
         a = src - int(src)
         lo = int(src); hi = min(H-1, lo+1)
-        bot[d] = hblur(m[lo]*(1-a) + m[hi]*a, min(45, 3 + d * 0.3))
+        bot[d] = hblur(m[lo]*(1-a) + m[hi]*a, min(160, 3 + d * 0.45))
     botimg = Image.fromarray(np.clip(bot,0,255).astype(np.uint8))
     bot = np.asarray(botimg.filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32)
-    bot = bot * (1 - 0.06*(np.arange(B)/B))[:, None, None] + rng.normal(0, 1.5, bot.shape)
+    grain = np.asarray(Image.fromarray(np.clip(128 + rng.normal(0, 40, (B, W)), 0, 255).astype(np.uint8)).resize((W // 6, B)).resize((W, B), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32) - 128
+    bot = bot * (1 - 0.06*(np.arange(B)/B))[:, None, None] + grain[:, :, None] * 0.12 * np.minimum(1, np.arange(B)/80)[:, None, None] + rng.normal(0, 1.2, bot.shape)
 
     full = np.concatenate([top, m, bot], 0)[:, x0:x1]
     img = Image.fromarray(np.clip(full, 0, 255).astype(np.uint8))
