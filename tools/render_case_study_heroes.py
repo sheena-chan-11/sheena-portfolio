@@ -204,70 +204,116 @@ def ww_full_scene(crop_y0, out_w, out_h):
     return base.crop((0, top, out_w, top + out_h))
 
 
-def ww_thumbnail(mock, x0=400, x1=1400, side=120, device_mid=515, mh=898, wall_cols=None, top_fade=0, side_blur=1):
-    """Portrait (700:1000) thumbnail with empty wall/desk either side of the devices.
+def ww_thumbnail(mock, x0=300, x1=1540, side=140, device_mid=500, mh=858):
+    """Portrait thumbnail with a sharp painted wall and desk around the devices.
 
-    The iMac + phone crop is extended above (wall), below (desk front) and to both sides by
-    stretching the edge rows/columns and blurring them (never mirrored content). The devices'
-    vertical middle (`device_mid`, px in the mockup) is placed at the middle of the card so the
-    three home-page thumbnails line up.
+    The mockup is landscape; missing portrait margins are filled by painting a clean
+    wall and continuing the wood desk — not by stretching/blurring photo edges.
     """
-    cw0 = x1 - x0
+    # Cut just under the laptop base (before the trackpad reflection / desk lip).
+    crop = mock.crop((x0, 0, x1, mh)).convert("RGB")
+    cw0 = crop.width
     cw = cw0 + 2 * side
     ch = round(cw * 1712 / 1200)
-    top = round(ch / 2 - device_mid)
+    top = max(60, round(ch * 0.42 - device_mid * (cw0 / mock.width) * 0.5))
+    # Prefer optical middle of the laptop+phone block.
+    top = max(80, min(ch - mh - 120, round(ch / 2 - (mh * 0.55))))
     bottom = ch - mh - top
-    crop = mock.crop((x0, 0, x1, mh))
-    col = Image.new("RGB", (cw0, ch))
-    col.paste(crop, (0, top))
 
-    def stretch(img, size, horizontal):
-        w, h = img.size
-        blur = 110
-        strip = img.resize((w, 1) if not horizontal else (1, h), Image.BOX)
-        strip = strip.filter(ImageFilter.GaussianBlur(blur)).resize(size)
-        return strip.filter(ImageFilter.GaussianBlur(20))
+    def avg(box):
+        return mock.crop(box).resize((1, 1), Image.BOX).getpixel((0, 0))
 
-    if wall_cols:
-        # The top edge crosses a picture frame, so stretching it would streak: use a plain wall gradient instead.
-        (la, lb), (ra, rb) = wall_cols
-        lc = mock.crop((la, 0, lb, 8)).resize((1, 1), Image.BOX).getpixel((0, 0))
-        rc = mock.crop((ra, 0, rb, 8)).resize((1, 1), Image.BOX).getpixel((0, 0))
-        wall = Image.new("RGB", (cw0, 1))
-        for x in range(cw0):
-            t = x / (cw0 - 1)
-            wall.putpixel((x, 0), tuple(round(lc[i] + (rc[i] - lc[i]) * t) for i in range(3)))
-        wall = wall.resize((cw0, top + top_fade)).filter(ImageFilter.GaussianBlur(30))
-        if top_fade:   # fade the picture frame into the wall
-            fade = Image.new("L", (cw0, mh), 0)
-            fd = ImageDraw.Draw(fade)
-            for y in range(top_fade):
-                fd.line((0, y, cw0, y), fill=round(255 * (1 - y / top_fade) ** 1.3))
-            crop.paste(wall.crop((0, top, cw0, top + top_fade)).resize((cw0, top_fade)), (0, 0), fade.crop((0, 0, cw0, top_fade)))
-            col.paste(crop, (0, top))
-        col.paste(wall.crop((0, 0, cw0, top)), (0, 0))
-    else:
-        col.paste(stretch(crop.crop((0, 0, cw0, 6)), (cw0, top), False), (0, 0))
-    col.paste(stretch(crop.crop((0, mh - 14, cw0, mh - 8)), (cw0, bottom), False), (0, top + mh))
-    seam = col.filter(ImageFilter.GaussianBlur(14))
-    for y0 in (top, top + mh):
-        m = Image.new("L", col.size, 0)
-        ImageDraw.Draw(m).rectangle((0, y0 - 14, cw0, y0 + 14), fill=200)
-        col.paste(seam, (0, 0), m.filter(ImageFilter.GaussianBlur(8)))
+    wall_l = avg((520, 6, 700, 24))
+    wall_r = avg((1480, 6, 1600, 24))
+    wall_mid = tuple(round((wall_l[i] + wall_r[i]) / 2) for i in range(3))
 
-    canvas = Image.new("RGB", (cw, ch))
-    canvas.paste(col, (side, 0))
-    # side margins: edge columns (blurred vertically a little) stretched outwards, fading in over the seam
-    for edge, dx in ((0, 0), (cw0 - 8, side + cw0)):
-        strip = col.crop((edge, 0, edge + 8, ch)).resize((1, ch), Image.BOX) if False else col.crop((edge, 0, edge + 8, ch))
-        strip = strip.resize((1, ch), Image.BOX).filter(ImageFilter.GaussianBlur(1)) if False else strip.resize((1, ch), Image.BOX)
-        fill = strip.filter(ImageFilter.GaussianBlur(side_blur)).resize((side, ch)).filter(ImageFilter.GaussianBlur(18))
-        canvas.paste(fill, (dx, 0))
-    seam2 = canvas.filter(ImageFilter.GaussianBlur(26))
-    for x0s in (side, side + cw0):
-        m = Image.new("L", canvas.size, 0)
-        ImageDraw.Draw(m).rectangle((x0s - 26, 0, x0s + 26, ch), fill=255)
-        canvas.paste(seam2, (0, 0), m.filter(ImageFilter.GaussianBlur(16)))
+    # --- wall ---
+    wall = Image.new("RGB", (cw, ch))
+    wpx = wall.load()
+    for x in range(cw):
+        t = x / max(1, cw - 1)
+        if t < 0.5:
+            u = t * 2
+            base = tuple(round(wall_l[i] + (wall_mid[i] - wall_l[i]) * u) for i in range(3))
+        else:
+            u = (t - 0.5) * 2
+            base = tuple(round(wall_mid[i] + (wall_r[i] - wall_mid[i]) * u) for i in range(3))
+        for y in range(ch):
+            v = 1.0 - 0.03 * (y / max(1, ch - 1))
+            wpx[x, y] = tuple(min(255, max(0, round(base[i] * v))) for i in range(3))
+
+    # Soft leaf / window shadows on the wall only (kept very light).
+    sh = Image.new("L", (cw, ch), 0)
+    sd = ImageDraw.Draw(sh)
+    sd.ellipse((-side // 2, top + 20, side + 160, top + 480), fill=20)
+    sd.ellipse((cw - side - 100, top + 60, cw + 30, top + 380), fill=16)
+    sd.ellipse((cw // 2 - 180, max(0, top - 100), cw // 2 + 240, top + 180), fill=12)
+    sh = sh.filter(ImageFilter.GaussianBlur(60))
+    wall = Image.composite(Image.new("RGB", (cw, ch), (205, 195, 185)), wall, sh)
+    canvas = wall
+
+    # --- desk: real wood from below the laptop, tiled sideways with grain ---
+    desk_y0 = top + mh - 6
+    desk_h = ch - desk_y0
+    # Pure wood strip (no laptop chrome).
+    wood_src = mock.crop((x0 + 60, 885, x1 - 60, 930)).resize((cw0, 50), Image.LANCZOS)
+    wood = Image.new("RGB", (cw, 50))
+    wood.paste(wood_src, (side, 0))
+    # Side fills: sample a short run of wood and flip-tile so it isn't a flat colour.
+    def side_wood(src_x0, src_x1, width):
+        tile = mock.crop((src_x0, 885, src_x1, 930)).resize((max(8, src_x1 - src_x0), 50), Image.LANCZOS)
+        out = Image.new("RGB", (width, 50))
+        x = 0
+        flip = False
+        while x < width:
+            piece = ImageOps.mirror(tile) if flip else tile
+            out.paste(piece, (x, 0))
+            x += piece.width
+            flip = not flip
+        return out
+    wood.paste(side_wood(x0 + 60, x0 + 140, side), (0, 0))
+    wood.paste(side_wood(x1 - 140, x1 - 60, side), (side + cw0, 0))
+
+    desk = Image.new("RGB", (cw, desk_h))
+    dpx, wpx2 = desk.load(), wood.load()
+    for y in range(desk_h):
+        src_y = min(49, int((y / max(1, desk_h - 1)) ** 0.85 * 49))
+        shade = 1.0 - 0.14 * (y / max(1, desk_h - 1)) ** 1.15
+        for x in range(cw):
+            c = wpx2[x, src_y]
+            dpx[x, y] = tuple(min(255, max(0, round(c[i] * shade))) for i in range(3))
+    canvas.paste(desk, (0, desk_y0))
+
+    # Cover the picture frame completely, then short soft handoff into the photo wall.
+    frame_h = 200
+    fade_h = 36
+    crop = crop.copy()
+    wall_patch = wall.crop((side, top, side + cw0, top + frame_h + fade_h))
+    crop.paste(wall_patch.crop((0, 0, cw0, frame_h)), (0, 0))
+    fade = Image.new("L", (cw0, fade_h), 0)
+    fd = ImageDraw.Draw(fade)
+    for y in range(fade_h):
+        fd.line((0, y, cw0, y), fill=round(255 * (1 - y / fade_h)))
+    crop.paste(wall_patch.crop((0, frame_h, cw0, frame_h + fade_h)), (0, frame_h), fade)
+
+    # Soft-mask plant stems that stick past the crop sides so they don't hard-cut.
+    side_fade = Image.new("L", crop.size, 255)
+    sfd = ImageDraw.Draw(side_fade)
+    for i in range(10):
+        a = round(255 * (i / 10))
+        sfd.line((i, 0, i, mh), fill=a)
+        sfd.line((cw0 - 1 - i, 0, cw0 - 1 - i, mh), fill=a)
+    # Keep devices fully opaque: only fade the outer plant slivers.
+    # (Devices sit well inside; 18px is only foliage.)
+    canvas.paste(crop, (side, top), side_fade)
+
+    # Hairline join soften.
+    seam = canvas.filter(ImageFilter.GaussianBlur(2))
+    mask = Image.new("L", canvas.size, 0)
+    md = ImageDraw.Draw(mask)
+    md.rectangle((side, top - 1, side + cw0, top + 3), fill=120)
+    md.rectangle((side, desk_y0 - 4, side + cw0, desk_y0 + 4), fill=100)
+    canvas = Image.composite(seam, canvas, mask.filter(ImageFilter.GaussianBlur(2)))
     return canvas.resize((1200, 1712), Image.LANCZOS)
 
 
@@ -279,7 +325,7 @@ def render(slug):
         mock = Image.open(ASSETS / "ww-laptop-mockup.png").convert("RGB")
         hero = mock.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
         mobile = mock.crop((300, 0, 1560, mock.height)).resize((MW, round(MW * mock.height / 1260)), Image.LANCZOS)
-        thumb = ww_thumbnail(mock, x0=300, x1=1580, side=110, device_mid=533, mh=930, side_blur=110, wall_cols=((560, 860), (1560, 1660)), top_fade=280)
+        thumb = ww_thumbnail(mock)
         thumb.save(ASSETS / "womens-wilderness-thumbnail.jpg", quality=90, optimize=True)
         thumb.resize((600, 856), Image.LANCZOS).save(ASSETS / "womens-wilderness-thumbnail-600.jpg", quality=90, optimize=True)
     elif slug == "womens-wilderness" and FULL_SCENE:
