@@ -204,32 +204,28 @@ def ww_full_scene(crop_y0, out_w, out_h):
     return base.crop((0, top, out_w, top + out_h))
 
 
-def ww_thumbnail(mock, x0=300, x1=1540, side=140, device_mid=500, mh=858):
-    """Portrait thumbnail with a sharp painted wall and desk around the devices.
+def ww_thumbnail(mock, x0=260, x1=1560, side=140, mh=870, desk_y=780):
+    """Portrait thumbnail from the landscape laptop mockup.
 
-    The mockup is landscape; missing portrait margins are filled by painting a clean
-    wall and continuing the wood desk — not by stretching/blurring photo edges.
+    Devices stay sharp. Empty portrait space is a painted wall and continued wood
+    desk (no blurred stretch).
     """
-    # Cut just under the laptop base (before the trackpad reflection / desk lip).
     crop = mock.crop((x0, 0, x1, mh)).convert("RGB")
     cw0 = crop.width
     cw = cw0 + 2 * side
     ch = round(cw * 1712 / 1200)
-    top = max(60, round(ch * 0.42 - device_mid * (cw0 / mock.width) * 0.5))
-    # Prefer optical middle of the laptop+phone block.
-    top = max(80, min(ch - mh - 120, round(ch / 2 - (mh * 0.55))))
-    bottom = ch - mh - top
+    top = max(80, round((ch - mh) * 0.38))
+    if top + mh > ch - 90:
+        top = ch - mh - 90
 
     def avg(box):
         return mock.crop(box).resize((1, 1), Image.BOX).getpixel((0, 0))
 
-    wall_l = avg((520, 6, 700, 24))
-    wall_r = avg((1480, 6, 1600, 24))
+    wall_l, wall_r = avg((500, 4, 680, 18)), avg((1480, 4, 1620, 18))
     wall_mid = tuple(round((wall_l[i] + wall_r[i]) / 2) for i in range(3))
 
-    # --- wall ---
-    wall = Image.new("RGB", (cw, ch))
-    wpx = wall.load()
+    canvas = Image.new("RGB", (cw, ch))
+    px = canvas.load()
     for x in range(cw):
         t = x / max(1, cw - 1)
         if t < 0.5:
@@ -239,80 +235,73 @@ def ww_thumbnail(mock, x0=300, x1=1540, side=140, device_mid=500, mh=858):
             u = (t - 0.5) * 2
             base = tuple(round(wall_mid[i] + (wall_r[i] - wall_mid[i]) * u) for i in range(3))
         for y in range(ch):
-            v = 1.0 - 0.03 * (y / max(1, ch - 1))
-            wpx[x, y] = tuple(min(255, max(0, round(base[i] * v))) for i in range(3))
+            v = 1.0 - 0.02 * (y / max(1, ch - 1))
+            px[x, y] = tuple(min(255, max(0, round(base[i] * v))) for i in range(3))
 
-    # Soft leaf / window shadows on the wall only (kept very light).
     sh = Image.new("L", (cw, ch), 0)
     sd = ImageDraw.Draw(sh)
-    sd.ellipse((-side // 2, top + 20, side + 160, top + 480), fill=20)
-    sd.ellipse((cw - side - 100, top + 60, cw + 30, top + 380), fill=16)
-    sd.ellipse((cw // 2 - 180, max(0, top - 100), cw // 2 + 240, top + 180), fill=12)
-    sh = sh.filter(ImageFilter.GaussianBlur(60))
-    wall = Image.composite(Image.new("RGB", (cw, ch), (205, 195, 185)), wall, sh)
-    canvas = wall
+    sd.ellipse((-30, top, side + 140, top + 400), fill=16)
+    sd.ellipse((cw - side - 80, top + 30, cw + 20, top + 320), fill=12)
+    canvas = Image.composite(
+        Image.new("RGB", (cw, ch), (210, 200, 190)),
+        canvas,
+        sh.filter(ImageFilter.GaussianBlur(50)),
+    )
 
-    # --- desk: real wood from below the laptop, tiled sideways with grain ---
-    desk_y0 = top + mh - 6
+    # Full-width desk from the photo's desk surface downward (covers side margins too).
+    desk_y0 = top + desk_y
     desk_h = ch - desk_y0
-    # Pure wood strip (no laptop chrome).
-    wood_src = mock.crop((x0 + 60, 885, x1 - 60, 930)).resize((cw0, 50), Image.LANCZOS)
-    wood = Image.new("RGB", (cw, 50))
+    wood_src = mock.crop((x0 + 40, 890, x1 - 40, 938)).resize((cw0, 48), Image.LANCZOS)
+    wood = Image.new("RGB", (cw, 48))
     wood.paste(wood_src, (side, 0))
-    # Side fills: sample a short run of wood and flip-tile so it isn't a flat colour.
-    def side_wood(src_x0, src_x1, width):
-        tile = mock.crop((src_x0, 885, src_x1, 930)).resize((max(8, src_x1 - src_x0), 50), Image.LANCZOS)
-        out = Image.new("RGB", (width, 50))
-        x = 0
-        flip = False
+
+    def tile_side(a, b, width):
+        tile = mock.crop((a, 890, b, 938)).resize((max(12, b - a), 48), Image.LANCZOS)
+        out = Image.new("RGB", (width, 48))
+        x, flip = 0, False
         while x < width:
             piece = ImageOps.mirror(tile) if flip else tile
             out.paste(piece, (x, 0))
             x += piece.width
             flip = not flip
         return out
-    wood.paste(side_wood(x0 + 60, x0 + 140, side), (0, 0))
-    wood.paste(side_wood(x1 - 140, x1 - 60, side), (side + cw0, 0))
 
+    wood.paste(tile_side(x0 + 40, x0 + 120, side), (0, 0))
+    wood.paste(tile_side(x1 - 120, x1 - 40, side), (side + cw0, 0))
     desk = Image.new("RGB", (cw, desk_h))
-    dpx, wpx2 = desk.load(), wood.load()
+    dpx, wpx = desk.load(), wood.load()
     for y in range(desk_h):
-        src_y = min(49, int((y / max(1, desk_h - 1)) ** 0.85 * 49))
-        shade = 1.0 - 0.14 * (y / max(1, desk_h - 1)) ** 1.15
+        sy = min(47, int((y / max(1, desk_h - 1)) ** 0.9 * 47))
+        shade = 1.0 - 0.12 * (y / max(1, desk_h - 1)) ** 1.1
         for x in range(cw):
-            c = wpx2[x, src_y]
+            c = wpx[x, sy]
             dpx[x, y] = tuple(min(255, max(0, round(c[i] * shade))) for i in range(3))
     canvas.paste(desk, (0, desk_y0))
 
-    # Cover the picture frame completely, then short soft handoff into the photo wall.
-    frame_h = 200
-    fade_h = 36
+    # Remove the picture frame above the laptop.
+    frame_h, fade_h = 175, 24
     crop = crop.copy()
-    wall_patch = wall.crop((side, top, side + cw0, top + frame_h + fade_h))
-    crop.paste(wall_patch.crop((0, 0, cw0, frame_h)), (0, 0))
+    wp = canvas.crop((side, top, side + cw0, top + frame_h + fade_h))
+    crop.paste(wp.crop((0, 0, cw0, frame_h)), (0, 0))
     fade = Image.new("L", (cw0, fade_h), 0)
     fd = ImageDraw.Draw(fade)
     for y in range(fade_h):
         fd.line((0, y, cw0, y), fill=round(255 * (1 - y / fade_h)))
-    crop.paste(wall_patch.crop((0, frame_h, cw0, frame_h + fade_h)), (0, frame_h), fade)
+    crop.paste(wp.crop((0, frame_h, cw0, frame_h + fade_h)), (0, frame_h), fade)
 
-    # Soft-mask plant stems that stick past the crop sides so they don't hard-cut.
+    # Soft-fade only the upper plant tips into the wall; keep desk/books opaque.
     side_fade = Image.new("L", crop.size, 255)
     sfd = ImageDraw.Draw(side_fade)
-    for i in range(10):
-        a = round(255 * (i / 10))
-        sfd.line((i, 0, i, mh), fill=a)
-        sfd.line((cw0 - 1 - i, 0, cw0 - 1 - i, mh), fill=a)
-    # Keep devices fully opaque: only fade the outer plant slivers.
-    # (Devices sit well inside; 18px is only foliage.)
+    for i in range(16):
+        a = round(255 * (i / 16))
+        sfd.line((i, 0, i, desk_y - 10), fill=a)
+        sfd.line((cw0 - 1 - i, 0, cw0 - 1 - i, desk_y - 10), fill=a)
     canvas.paste(crop, (side, top), side_fade)
 
-    # Hairline join soften.
     seam = canvas.filter(ImageFilter.GaussianBlur(2))
     mask = Image.new("L", canvas.size, 0)
     md = ImageDraw.Draw(mask)
-    md.rectangle((side, top - 1, side + cw0, top + 3), fill=120)
-    md.rectangle((side, desk_y0 - 4, side + cw0, desk_y0 + 4), fill=100)
+    md.rectangle((side, top - 1, side + cw0, top + 2), fill=100)
     canvas = Image.composite(seam, canvas, mask.filter(ImageFilter.GaussianBlur(2)))
     return canvas.resize((1200, 1712), Image.LANCZOS)
 
