@@ -657,10 +657,9 @@ class BaselineTests(unittest.TestCase):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         text = soup.get_text(" ", strip=True)
         for phrase in (
-            "Colorado nonprofit organization",
-            "girls, women, and LGBTQ+ people find their voice in the outdoors since 1998",
+            "Women’s Wilderness has offered outdoor courses for girls, women, and LGBTQ+ people in Colorado since 1998",
             "collaborated with four other UX researchers",
-            "Our research highlighted three opportunities to improve program discovery and registration:",
+            "Through research, we identified opportunities to:",
             "Clarify program labels",
             "Improve program filtering",
             "Communicate registration availability clearly",
@@ -763,14 +762,16 @@ class BaselineTests(unittest.TestCase):
         background = soup.select(".ww-copy")[0]
         paragraphs = background.find_all("p", recursive=False)
         self.assertEqual(
-            paragraphs[1].get_text(),
-            "Women’s Wilderness is a Colorado nonprofit organization that has helped girls, women, and LGBTQ+ people find their voice in the outdoors since 1998.",
+            background.find("h3").get_text(),
+            "Do you notice that boys tend to participate in outdoor activities more than girls?",
         )
-        self.assertEqual([strong.get_text() for strong in paragraphs[2].select("strong")], ["discovered", "registered"])
+        self.assertIn("face financial barriers or feel scrutinized in outdoor spaces", paragraphs[0].get_text())
+        self.assertEqual(paragraphs[1].get_text(), "Over one month, I collaborated with four other UX researchers to answer:")
         self.assertEqual(
-            paragraphs[4].get_text(),
-            "Our research highlighted three opportunities to improve program discovery and registration:",
+            background.select_one(".ww-research-question").get_text(),
+            "How might we help visitors easily discover outdoor programs that align with their interests while navigating the Women’s Wilderness website?",
         )
+        self.assertEqual(paragraphs[3].get_text(), "Through research, we identified opportunities to:")
         self.assertNotIn("The process involved", background.get_text())
         self.assertNotIn(
             "Program previews captured during the competitive review.",
