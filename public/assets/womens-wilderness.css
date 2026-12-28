@@ -528,12 +528,13 @@
 .ww-mark-trips::after { left: -10%; right: -10%; top: 39%; height: 8%; }
 .ww-mark-closed::after { left: -10%; right: -10%; top: 50%; height: 10%; }
 .ww-mark-waitlist::after { left: -10%; right: -10%; top: 74%; height: 8%; }
-.ww-benchmark { margin: 0 0 40px; }
+.ww-benchmark { margin: 0 0 40px; padding: 23px 24px; border: 1px solid #e7e1f3; border-radius: 10px; background: #fff; }
 .ww-copy .ww-benchmark h3 { margin: 0 0 10px; font-size: 20px; }
 .ww-copy .ww-benchmark > p { margin: 0 0 16px; }
 .ww-table-scroll { overflow-x: auto; }
 .ww-benchmark table { border-collapse: collapse; width: 100%; text-align: left; font: 400 16px/1.4 "PT Sans", sans-serif; }
 .ww-benchmark th, .ww-benchmark td { padding: 9px 12px; border-bottom: 1px solid #e7e1f3; }
+.ww-benchmark thead { background: #f8f6fc; }
 .ww-benchmark thead th:not(:first-child), .ww-benchmark td { text-align: center; }
 .ww-benchmark th { font-weight: 700; }
 .ww-grade { display: inline-block; min-width: 32px; padding: 4px 6px; text-align: center; border-radius: 4px; font-weight: 700; }
@@ -563,33 +564,17 @@
 .ww-copy .ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(1) > a::before { top: 56%; }
 .ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(2) .ww-callout,
 .ww-copy .ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(2) > a::before { top: 76%; }
-.ww-benchmark-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 20px; align-items: start; }
-.ww-key-insights { padding: 18px; border: 1px solid #e5def6; border-radius: 10px; background: #f2effb; color: #08082c; }
-.ww-key-insights > strong { display: block; margin-bottom: 8px; color: #5040a1; font: 700 16px/1.4 "PT Sans", sans-serif; }
-.ww-copy .ww-key-insights ul { margin: 0; padding-left: 1.2em; }
-.ww-copy .ww-key-insights li { margin: 0 0 7px; padding: 0; font: 400 15px/1.45 "PT Sans", sans-serif; }
-.ww-copy .ww-key-insights li:last-child { margin-bottom: 0; }
-.ww-copy .ww-benchmark .ww-benchmark-summary { margin: 16px 0 0; padding: 14px 18px; border-left: 3px solid #6d55d7; border-radius: 4px; background: #f2effb; color: #08082c; font: 400 16px/1.5 "PT Sans", sans-serif; }
+.ww-copy .ww-benchmark .ww-benchmark-summary { margin: 16px 0 0; padding: 14px 16px; border-left: 3px solid #4830e6; border-radius: 0 6px 6px 0; background: #f5f3ff; color: #08082c; font: 400 16px/1.5 "PT Sans", sans-serif; }
+.project-info-value.content.ww-copy .ww-benchmark-summary > strong { display: block; margin-bottom: 5px; color: #4830e6; font: 700 16px/1.4 "PT Sans", sans-serif; }
 @media (max-width: 767px) {
-  .ww-benchmark-grid { grid-template-columns: 1fr; }
+  .ww-benchmark { padding: 18px 16px; }
+  .ww-benchmark table { font-size: 14px; }
+  .ww-benchmark th, .ww-benchmark td { padding: 8px 5px; overflow-wrap: normal; word-break: normal; }
   .ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a { justify-content: flex-end; padding-right: 18px; }
   .ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a::before { right: 180px; }
   .ww-copy .ww-comparison .ww-evidence-item > a::before { right: 194px; }
 }
 @media (max-width: 380px) { .ww-callout { padding: 7px; font-size: 11px; } }
 
-/* Give the two competitors room to breathe and make the takeaway stand out. */
+/* Give the two competitors room to breathe. */
 .ww-comparison-media, .ww-copy .ww-program-previews .ww-evidence-grid { column-gap: 40px; row-gap: 30px; }
-.ww-key-insights {
-  border: 1px solid #c9baf2; border-top: 4px solid #6d55d7;
-  background: #eee9ff; box-shadow: 0 4px 14px rgba(65, 44, 142, .08);
-}
-.project-info-value.content.ww-copy .ww-key-insights > strong {
-  display: flex; align-items: center; gap: 9px; margin-bottom: 12px;
-  color: #382584; font: 700 19px/1.3 "PT Sans", sans-serif;
-}
-.ww-key-insights > strong::before {
-  content: "✦"; display: inline-flex; align-items: center; justify-content: center;
-  flex: 0 0 28px; height: 28px; border-radius: 50%; background: #ffdf78; color: #382584;
-  font-size: 16px;
-}

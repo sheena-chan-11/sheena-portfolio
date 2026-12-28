@@ -1087,7 +1087,7 @@ class BaselineTests(unittest.TestCase):
 
         self.assertEqual(len(soup.select(".ww-shot-wrap")), 4)
         self.assertEqual(len(soup.select(".ww-comparison .ww-callout")), 6)
-        self.assertEqual(len(soup.select(".ww-key-insights li")), 3)
+        self.assertFalse(soup.select(".ww-key-insights"))
         self.assertEqual(soup.select_one(".ww-benchmark-summary").get_text(), "Overall: Both platforms provide a clear way to navigate the outdoor programs from the homepage, with Backcountry Beauties excelling in task speed and Women’s Wilderness leading in ease of use.")
         self.assertIn("border: 1px solid #e6b725; pointer-events: none", (ROOT / "assets/womens-wilderness.css").read_text())
         self.assertIn('color: #08082c; font: 400 16px/1.6 "PT Sans"', (ROOT / "assets/womens-wilderness.css").read_text())
@@ -1098,7 +1098,7 @@ class BaselineTests(unittest.TestCase):
         css = (ROOT / "assets/womens-wilderness.css").read_text()
         self.assertIn(".ww-grade-b { background: #c7f3e8; color: #075c4b; }", css)
         self.assertIn("column-gap: 40px; row-gap: 30px;", css)
-        self.assertIn("border-top: 4px solid #6d55d7", css)
+        self.assertIn("border-left: 3px solid #4830e6", css)
 
     def test_womens_wilderness_reference_phone_frame(self):
         metadata = json.loads((ROOT.parent / "content/sources/womens-wilderness-video-frames.json").read_text())
