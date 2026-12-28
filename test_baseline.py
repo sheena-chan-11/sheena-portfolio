@@ -1056,29 +1056,14 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(caption.a["href"], urls["ww-filter-hiking.webm"])
         self.assertEqual(caption.a.get_text(strip=True), "View full-size animation (WebM)")
 
-    def test_womens_wilderness_desk_research_recording(self):
+    def test_womens_wilderness_comparison_intro(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
-        figure = soup.select_one(".ww-desk-recording")
-        desk_text = soup.select_one("#desk-research").find_next_sibling("p")
-        self.assertIs(desk_text.find_next_sibling(), figure)
-        self.assertEqual(figure.find_next_sibling()["id"], "competitive-analysis")
-        video = figure.video
-        self.assertNotIn("controls", video.attrs)
-        self.assertIn("playsinline", video.attrs)
-        for attribute in ("autoplay", "loop", "muted"):
-            self.assertIn(attribute, video.attrs)
-        self.assertEqual(video["preload"], "metadata")
-        self.assertEqual([source["type"] for source in video.select("source")], ["video/webm", "video/mp4"])
-        self.assertTrue(video["aria-label"])
-        self.assertNotIn("aria-describedby", video.attrs)
-        self.assertIsNone(figure.figcaption)
-        self.assertNotIn("ww-evidence", figure["class"])
-        self.assertFalse(figure.select("button"))
-        self.assertIsNone(soup.select_one("#ww-video-controls"))
-        for url in [source["src"] for source in video.select("source")] + [video["poster"]]:
-            asset = ROOT / urlsplit(url).path.lstrip("/")
-            self.assertTrue(asset.is_file())
-            self.assertIn("?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12], url)
+        self.assertIsNone(soup.select_one("#desk-research, #competitive-analysis, .ww-desk-recording"))
+        comparison = soup.select_one(".ww-comparison")
+        self.assertEqual(
+            comparison.find_previous_sibling("p").get_text(),
+            "We compared Women’s Wilderness to Backcountry Beauties. I was responsible for searching for a specific program and event, and this is what I uncovered:",
+        )
 
     def test_womens_wilderness_mobile_walkthroughs(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
@@ -1112,22 +1097,6 @@ class BaselineTests(unittest.TestCase):
                 asset = ROOT / urlsplit(url).path.lstrip("/")
                 self.assertTrue(asset.is_file())
                 self.assertIn("?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12], url)
-
-    def test_womens_wilderness_browser_video_frame(self):
-        soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
-        frame = soup.select_one(".ww-desk-recording .ww-browser-frame")
-        self.assertIsNotNone(frame)
-        self.assertIsNotNone(frame.select_one("video"))
-        chrome = frame.select_one(".ww-browser-chrome")
-        self.assertEqual(chrome["aria-hidden"], "true")
-        self.assertEqual(len(chrome.select(".ww-window-dots > span")), 3)
-        self.assertEqual(chrome.select_one(".ww-browser-url-text").get_text(), "womenswilderness.org")
-        self.assertEqual(chrome.select_one(".ww-browser-tab-title").get_text(), "Women’s Wilderness")
-        self.assertFalse(chrome.select("button, a, input"))
-        icon = chrome.select_one("img")
-        self.assertEqual(icon["alt"], "")
-        asset = ROOT / urlsplit(icon["src"]).path.lstrip("/")
-        self.assertIn("?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12], icon["src"])
 
     def test_womens_wilderness_reference_phone_frame(self):
         metadata = json.loads((ROOT.parent / "content/sources/womens-wilderness-video-frames.json").read_text())

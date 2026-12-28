@@ -69,10 +69,7 @@ integrity hashes.
 - Women's Wilderness uses the owner's revised case-study copy, archived at
   `content/sources/womens-wilderness-case-study.pdf`. Relevant original research
   screenshots are reused/cropped, with recommendations explicitly labeled as
-  proposals rather than implemented results. The supplied homepage recording is
-  embedded in a Chrome-style browser frame below Desk Research, autoplaying
-  muted in a loop without a
-  visible caption, playback button, or timeline. Unprovided draft
+  proposals rather than implemented results. Unprovided draft
   GIF/video notes are not published as content; remaining media is tracked in
   GitHub issue #8.
 - Competitive-analysis point 1 includes the supplied Women's Wilderness
