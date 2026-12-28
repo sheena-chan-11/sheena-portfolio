@@ -704,9 +704,13 @@ class BaselineTests(unittest.TestCase):
         self.assertIsNotNone(soup.select_one(f'link[href="/assets/womens-wilderness.css?v={version}"]'))
         self.assertEqual(len(soup.select(".ww-evidence")), 5)
         for figure in soup.select(".ww-evidence"):
-            if "ww-program-previews" in figure.get("class", []):
-                self.assertIsNone(figure.figcaption)
+            classes = figure.get("class", [])
+            if "ww-program-previews" in classes:
+                self.assertIsNone(figure.find("figcaption", recursive=False))
                 self.assertEqual(len(figure.select("img")), 2)
+            elif any(name in classes for name in ("ww-naming-comparison", "ww-filter-comparison", "ww-registration-comparison")):
+                self.assertIsNone(figure.find("figcaption", recursive=False))
+                self.assertTrue(figure.get("aria-label"))
             else:
                 self.assertTrue(figure.figcaption.get_text(strip=True))
             for image in figure.select("img"):
@@ -763,8 +767,7 @@ class BaselineTests(unittest.TestCase):
         )
         self.assertIn(".ww-copy .ww-evidence .ww-registration-screen img", css)
         self.assertRegex(css, r"\.ww-copy \.ww-evidence \.ww-registration-screen img\s*\{[^}]*width:\s*100%;[^}]*max-height:\s*none;")
-        self.assertIn("proposed “Full - Waitlist Only” label", figure.figcaption.get_text())
-        self.assertNotIn("This is a recommendation concept, not evidence of implementation.", figure.figcaption.get_text())
+        self.assertIsNone(figure.find("figcaption", recursive=False))
 
     def test_womens_wilderness_background_refinements(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
@@ -909,7 +912,7 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT.parent / item["path"]).read_bytes()).hexdigest(), item["sha256"])
             self.assertEqual(hashlib.sha256((ROOT.parent / item["frozen_capture"]).read_bytes()).hexdigest(), item["capture_sha256"])
         self.assertEqual(hashlib.sha256((ROOT.parent / "tools/render_naming_stills.py").read_bytes()).hexdigest(), stills["renderer_sha256"])
-        self.assertIn("Proposed terminology", figure.figcaption.get_text())
+        self.assertIsNone(figure.find("figcaption", recursive=False))
         css = (ROOT / "assets/womens-wilderness.css").read_text()
         self.assertRegex(css, r"\.ww-naming-screens\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)")
         self.assertIn(".ww-naming-screens { grid-template-columns: minmax(0, 228px);", css)
@@ -946,7 +949,7 @@ class BaselineTests(unittest.TestCase):
                     "changed_word_foreground_pixel_identical"):
             self.assertTrue(highlights["invariants"][key])
         self.assertEqual(len(highlights["highlight_frames_by_label"]), 5)
-        self.assertIn("yellow rectangles", figure.figcaption.get_text().lower())
+        self.assertIn("outlined in yellow", images[1]["alt"])
 
     def test_womens_wilderness_hiking_filter_animation(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
@@ -1060,14 +1063,31 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual([x["type"] for x in video.select("source")], ["video/webm", "video/mp4"])
         for source in video.select("source"):
             self.assertEqual(source["src"], urls["ww-filter-hiking." + source["type"].split("/")[1]])
-        caption = figure.select_one("#ww-filter-caption")
-        self.assertEqual(video["aria-describedby"], caption["id"])
-        self.assertEqual(
-            caption.find(string=True, recursive=False).strip(),
-            "Multi-select “Adult” and “Hiking” in the filter to show only the adult hiking event.",
-        )
-        self.assertEqual(caption.a["href"], urls["ww-filter-hiking.webm"])
-        self.assertEqual(caption.a.get_text(strip=True), "View full-size animation (WebM)")
+        self.assertIsNone(figure.find("figcaption", recursive=False))
+        self.assertNotIn("aria-describedby", video.attrs)
+        self.assertIn("Adult is preselected", video["aria-label"])
+
+    def test_womens_wilderness_recommendation_sources(self):
+        soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
+        expected = [
+            [("Competitive Analysis", "ww-source--competitive"), ("Usability Interview", "ww-source--interview")],
+            [("Usability Interview", "ww-source--interview")],
+            [("Competitive Analysis", "ww-source--competitive"), ("Usability Interview", "ww-source--interview")],
+        ]
+        findings = soup.select(".ww-finding")
+        self.assertEqual(len(findings), 3)
+        for finding, sources in zip(findings, expected):
+            wrapper = finding.select_one(".ww-insight-sources")
+            self.assertEqual(wrapper.span.get_text(strip=True), "Source:")
+            self.assertEqual(wrapper.ul["aria-label"], "Research sources")
+            self.assertEqual([(li.get_text(strip=True), li["class"][0]) for li in wrapper.select("li")], sources)
+            self.assertIs(wrapper.find_next_sibling(), finding.select_one(".ww-evidence"))
+        css = (ROOT / "assets/womens-wilderness.css").read_text()
+        self.assertIn("background: #ffe1bf; color: #8a3c05", css)
+        self.assertIn("background: #e8dcff; color: #5826a0", css)
+        page = soup.get_text(" ", strip=True)
+        for removed in ("Proposed terminology: use “Courses”", "Multi-select “Adult” and “Hiking”", "Original program cards compared with the proposed", "View full-size animation (WebM)"):
+            self.assertNotIn(removed, page)
 
     def test_womens_wilderness_comparison_intro(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")

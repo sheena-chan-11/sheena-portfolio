@@ -96,7 +96,8 @@ integrity hashes.
   mockups. Phone images are capped at the same 300px height as the competitive
   comparison phones; desktop screenshots keep their landscape proportions.
   Yellow rectangles identify only the updated “Courses” words, not existing
-  FAQ labels. Each image opens at full size.
+  FAQ labels. Each image opens at full size. Color-coded source chips identify
+  the research methods supporting each recommendation.
 - Finding 2 pairs the owner's original desktop screenshot with a proposed
   filter animation, each inside a browser frame showing
   `womenswilderness.org/programs/`. Yellow rectangles outline “All Adult,”
@@ -111,8 +112,8 @@ integrity hashes.
   event reflows into the first results position. Browser controls/profile and
   desktop Dock from the source capture are cropped out. Source pixels, event
   details, animation timing, and verification are recorded in
-  `content/sources/womens-wilderness-filter-animation.json`. The full-size
-  link opens the VP9/WebM copy; the embedded player retains MP4 as a fallback.
+  `content/sources/womens-wilderness-filter-animation.json`. The embedded
+  player offers WebM with MP4 as a fallback.
 - The Original program cards and Proposed availability label screenshots are
   paired side by side on larger screens and stacked on smaller screens, like
   the browser views above.

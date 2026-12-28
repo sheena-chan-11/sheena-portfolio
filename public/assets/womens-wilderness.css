@@ -161,12 +161,6 @@
   aspect-ratio: 1510 / 780;
   background: #fff;
 }
-.ww-copy .ww-filter-comparison > figcaption a {
-  display: inline;
-  color: #4830e6;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .ww-copy .ww-desk-recording {
   display: block;
   width: 100%;
@@ -610,10 +604,15 @@
 .ww-finding + .ww-finding { border-top: 1px solid #e7e1f3; }
 .project-info-value.content.ww-copy .ww-finding h3 { margin: 0 0 12px; font-size: 20px; }
 .project-info-value.content.ww-copy .ww-finding > p { font-size: 16px; line-height: 1.6; }
+/* Source chips follow the Step by Step research-source palette. */
+.ww-insight-sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin-top: 16px; color: #5c5872; font: 400 15px/1.5 "PT Sans", sans-serif; }
+.ww-copy .ww-insight-sources ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.project-info-value.content.ww-copy .ww-insight-sources li { margin: 0; padding: 4px 10px; border-radius: 4px; font: inherit; font-weight: 700; }
+.project-info-value.content.ww-copy .ww-insight-sources .ww-source--competitive { background: #ffe1bf; color: #8a3c05; }
+.project-info-value.content.ww-copy .ww-insight-sources .ww-source--interview { background: #e8dcff; color: #5826a0; }
 .ww-copy .ww-finding .ww-evidence { margin: 26px 0 0; padding: 0; border: 0; background: transparent; }
 .ww-copy .ww-finding .ww-filter-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .ww-copy .ww-finding .ww-filter-comparison > figure + figure { margin-top: 0; }
-.ww-copy .ww-finding .ww-filter-comparison > figcaption { grid-column: 1 / -1; }
 .ww-copy .ww-finding .ww-filter-view > figcaption,
 .project-info-value.content.ww-copy .ww-finding .ww-evidence-label { margin: 0 0 10px; color: #5040a1; text-align: left; font: 700 16px/1.4 "PT Sans", sans-serif; }
 @media (max-width: 767px) {
