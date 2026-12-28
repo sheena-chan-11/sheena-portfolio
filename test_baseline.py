@@ -784,7 +784,8 @@ class BaselineTests(unittest.TestCase):
 
     def test_womens_wilderness_interview_topic_links(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
-        topics = soup.select_one("#user-interviews").find_next_sibling("ol")
+        interview_copy = soup.select_one("#user-interviews").parent.find_next_sibling("div", class_="ww-copy")
+        topics = interview_copy.find("ol", recursive=False)
         expected = [
             ("Site navigation and other information exploration", "finding-site-navigation"),
             ("Activities and programs discovery", "finding-program-discovery"),
@@ -807,9 +808,10 @@ class BaselineTests(unittest.TestCase):
         )
         self.assertEqual(note.em.get_text(), note.get_text())
         self.assertEqual(soup.select_one("#user-interviews").get_text(), "Understanding Users Through Usability Interviews")
-        intro = soup.select_one("#user-interviews")
-        self.assertIn("Our competitive analysis revealed challenges in how visitors find outdoor programs", intro.find_next_sibling("p").get_text())
-        self.assertEqual(intro.find_next_sibling("p").find_next_sibling("p").get_text(), "We focused on three key areas:")
+        self.assertEqual(soup.select_one("#user-interviews").name, "h2")
+        paragraphs = interview_copy.find_all("p", recursive=False)
+        self.assertIn("Our competitive analysis revealed challenges in how visitors find outdoor programs", paragraphs[0].get_text())
+        self.assertEqual(paragraphs[1].get_text(), "We focused on three key areas:")
         # Scoped native smooth scrolling honors sticky-header scroll padding.
         script = soup.select_one("#ww-topic-navigation").get_text()
         self.assertIn("stopPropagation", script)
