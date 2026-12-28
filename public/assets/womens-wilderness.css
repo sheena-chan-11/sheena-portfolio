@@ -381,3 +381,49 @@
     overflow-x: clip;
   }
 }
+
+/* Typography matches the Step by Step case study (step-by-step-case-study.css):
+   PT Sans headings and labels, Lato 400 reading copy, no added tracking.
+   Shared by Women's Wilderness and SARINC; colours and layout are unchanged. */
+.project-info-value.content.ww-copy {
+  font-family: Lato, sans-serif;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.7;
+}
+.project-info-value.content.ww-copy p,
+.project-info-value.content.ww-copy li {
+  font-family: Lato, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+.project-info-value.content.ww-copy h3 { font: 700 24px/1.35 "PT Sans", sans-serif; letter-spacing: normal; }
+.project-info-value.content.ww-copy h4 { font: 700 20px/1.35 "PT Sans", sans-serif; letter-spacing: normal; }
+.project-info-value.content.ww-copy h6 { font: 700 16px/1.5 "PT Sans", sans-serif; letter-spacing: normal; }
+.project-info-value.content.ww-copy figcaption {
+  font-family: "PT Sans", sans-serif;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.project-info-value.content.ww-copy figcaption strong,
+.project-info-value.content.ww-copy .ww-evidence-label,
+.project-info-value.content.ww-copy cite { font-family: "PT Sans", sans-serif; font-weight: 700; letter-spacing: normal; }
+.project-info-value.content.ww-copy .ww-research-question,
+.project-info-value.content.ww-copy .sarinc-hmw {
+  font: 700 clamp(20px, 2vw, 24px)/1.5 "PT Sans", sans-serif;
+}
+.project-info-value.content.ww-copy blockquote p { font-size: 18px; line-height: 1.7; }
+.section-title-wrapper .process-section-title {
+  font-size: clamp(25px, 2.4vw, 32px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+@media (max-width: 767px) {
+  .project-info-value.content.ww-copy p,
+  .project-info-value.content.ww-copy li { font-size: 17px; line-height: 1.65; }
+  .project-info-value.content.ww-copy h3 { font-size: 22px; }
+}
+.project-info-value.content.ww-copy .ww-research-question strong,
+.project-info-value.content.ww-copy .sarinc-hmw strong { font: inherit; }
