@@ -74,7 +74,7 @@ integrity hashes.
   GitHub issue #8.
 - Competitive-analysis point 1 includes the supplied Women's Wilderness
   program-navigation and Backcountry Beauties trips-list recordings; point 2
-  includes the Backcountry Beauties waitlist flow. They autoplay muted in
+  compares program cards, and point 3 includes the Backcountry Beauties waitlist flow. They autoplay muted in
   reference-matched silver-rimmed iPhone frames on pale backgrounds, labeled by
   organization, side by side on desktop and stacked on mobile. Reference device
   chrome covers the red recording badges without changing the media files or

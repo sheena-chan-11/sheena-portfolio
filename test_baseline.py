@@ -664,7 +664,7 @@ class BaselineTests(unittest.TestCase):
             "Improve program filtering",
             "Communicate registration availability clearly",
             "searching for a specific program and event",
-            "price, date, and location",
+            "activity overview cards to highlight essential program details",
             "6 potential participants",
             "FAQ – Adult Courses",
             "consistent terminology",
@@ -1068,6 +1068,7 @@ class BaselineTests(unittest.TestCase):
     def test_womens_wilderness_mobile_walkthroughs(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         points = soup.select(".ww-comparison > li")
+        self.assertEqual([point.h3.get_text() for point in points], ["01/ Program categories", "02/ Program card details", "03/ Closed events"])
         self.assertEqual(
             [f["data-recording"] for f in points[0].select(".ww-phone-recording")],
             ["ww-program-list", "bb-trips-list"],
@@ -1077,13 +1078,13 @@ class BaselineTests(unittest.TestCase):
             ["Women’s Wilderness", "Backcountry Beauties"],
         )
         self.assertEqual(
-            [f["data-recording"] for f in points[1].select(".ww-phone-recording")],
+            [f["data-recording"] for f in points[2].select(".ww-phone-recording[data-recording]")],
             ["bb-waitlist"],
         )
-        self.assertIsNotNone(points[1].select_one(".ww-phone-single"))
-        self.assertFalse(points[2].select("video"))
-        self.assertEqual(len(soup.select(".ww-phone-recording")), 3)
-        for figure in soup.select(".ww-phone-recording"):
+        self.assertEqual(len(points[1].select(".ww-program-previews img")), 2)
+        self.assertIsNotNone(points[2].select_one(".ww-closed-image img"))
+        self.assertEqual(len(soup.select(".ww-phone-recording[data-recording]")), 3)
+        for figure in soup.select(".ww-phone-recording[data-recording]"):
             self.assertEqual(figure.find_all(recursive=False)[0].name, "figcaption")
             video = figure.select_one(".ww-phone-frame video")
             self.assertIsNotNone(video)

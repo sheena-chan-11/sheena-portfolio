@@ -345,3 +345,7 @@ owner-supplied homepage photograph (`28f837a14e625e87e471.jpg`) with portfolio
 typography and colors on a 1200×630 canvas. It is used only in share metadata;
 the visible homepage photo and layout are unchanged. Reproduction:
 `tools/render_social_preview.py` (Pillow and system DejaVu Sans).
+
+### Women’s Wilderness closed-registration screenshot
+
+`ww-closed-registration.png` is the original mobile screenshot from the owner’s Figma Portfolio frame (node 71:720). The gold highlight is applied in CSS; the image itself is unaltered.

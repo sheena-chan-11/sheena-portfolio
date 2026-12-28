@@ -473,3 +473,31 @@
 /* Keep section accents visible when long headings wrap. */
 #overview .section-title-line,
 .design-process > .section-title-wrapper .section-title-line { flex: 0 0 40px; }
+
+/* Side-by-side research comparisons, with captions for each organization's media. */
+.ww-copy .ww-comparison { list-style: none; margin: 32px 0 48px; padding: 0; }
+.ww-copy .ww-comparison > li { margin: 0 0 56px; padding: 0; }
+.ww-copy .ww-comparison h3 { margin: 0 0 22px; font-size: 22px; }
+.ww-comparison-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.ww-copy .ww-comparison-row > p { margin: 0; }
+.ww-copy .ww-comparison-row .ww-phone-recordings,
+.ww-copy .ww-comparison-row .ww-program-previews {
+  width: 100%; max-width: none; margin: 0; padding: 0;
+  border: 0; background: transparent;
+}
+.ww-copy .ww-comparison-row .ww-phone-recordings,
+.ww-copy .ww-comparison-row .ww-evidence-grid { gap: 14px; }
+.ww-copy .ww-comparison-row .ww-program-previews img { width: 100%; height: auto; max-height: none; }
+.ww-copy .ww-comparison-row .ww-closed-image img { display: block; width: 100%; height: auto; }
+.ww-closed-visual { display: block; position: relative; }
+.ww-closed-visual::after { content: ""; position: absolute; inset: 49% -2% auto; height: 11%; border: 2px solid #e9ba32; pointer-events: none; }
+@media (max-width: 767px) {
+  .ww-comparison-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .ww-copy .ww-comparison-row .ww-phone-recordings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ww-copy .ww-comparison > li { margin-bottom: 48px; }
+}
