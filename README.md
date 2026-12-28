@@ -75,16 +75,16 @@ integrity hashes.
 - The three competitive-analysis comparisons use still screenshots in a
   compact, two-column layout inspired by Step by Step. The comparisons stack
   on small screens; highlighted images link to their full-size versions. A
-  benchmark table follows the three comparisons. Frame 52-inspired callouts,
-  and a brief summary highlight the existing research.
+  benchmark table follows the three comparisons in a compact split layout with
+  its summary. Frame 52-inspired callouts highlight the existing research.
 - Women's Wilderness interview topics link directly to their corresponding
   findings and recommendations, with an explanatory note and smooth scrolling
   that clears the sticky header. URL fragments and heading focus are preserved;
   reduced-motion users get an immediate jump. The Background summary focuses on
   opportunities rather than repeating the overview's research-methods list.
 - “Understanding Users Through Usability Interviews” includes a parenthesized, italic navigation
-  note. The color-coded synthesis and data-trends table share one evidence
-  panel; the table is capped at 520px wide. The first caption explains how the
+  note. A Step by Step-inspired split layout pairs the synthesis description
+  with an evidence panel; the table is capped at 520px wide. The first caption explains how the
   coding identified participants with similar thoughts, actions, or feelings.
   Both images open full-size.
 - The two competitive program-preview screenshots use exterior-transparent
