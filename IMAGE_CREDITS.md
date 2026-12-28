@@ -349,3 +349,5 @@ the visible homepage photo and layout are unchanged. Reproduction:
 ### Women’s Wilderness closed-registration screenshot
 
 `ww-closed-registration.png` is the original mobile screenshot from the owner’s Figma Portfolio frame (node 71:720). The gold highlight is applied in CSS; the image itself is unaltered.
+
+The comparison screenshots `ww-categories-womens.png`, `ww-categories-backcountry.png`, and `ww-waitlist-backcountry.png` come from the owner’s Figma Portfolio frame (node 71:720). Their original embedded captions were cropped; the phone screenshots are otherwise unchanged.

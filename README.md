@@ -72,13 +72,9 @@ integrity hashes.
   proposals rather than implemented results. Unprovided draft
   GIF/video notes are not published as content; remaining media is tracked in
   GitHub issue #8.
-- Competitive-analysis point 1 includes the supplied Women's Wilderness
-  program-navigation and Backcountry Beauties trips-list recordings; point 2
-  compares program cards, and point 3 includes the Backcountry Beauties waitlist flow. They autoplay muted in
-  reference-matched silver-rimmed iPhone frames on pale backgrounds, labeled by
-  organization, side by side on desktop and stacked on mobile. Reference device
-  chrome covers the red recording badges without changing the media files or
-  website interactions. There are no playback buttons or duration displays.
+- The three competitive-analysis comparisons use still screenshots in a
+  numbered, two-column layout inspired by Step by Step. The comparisons stack
+  on small screens and the images link to their full-size versions.
 - Women's Wilderness interview topics link directly to their corresponding
   findings and recommendations, with an explanatory note and smooth scrolling
   that clears the sticky header. URL fragments and heading focus are preserved;

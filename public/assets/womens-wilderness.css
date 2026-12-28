@@ -474,30 +474,36 @@
 #overview .section-title-line,
 .design-process > .section-title-wrapper .section-title-line { flex: 0 0 40px; }
 
-/* Side-by-side research comparisons, with captions for each organization's media. */
-.ww-copy .ww-comparison { list-style: none; margin: 32px 0 48px; padding: 0; }
-.ww-copy .ww-comparison > li { margin: 0 0 56px; padding: 0; }
-.ww-copy .ww-comparison h3 { margin: 0 0 22px; font-size: 22px; }
-.ww-comparison-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 24px;
+/* Comparison findings follow the Step by Step case study's numbered sections. */
+.ww-copy .ww-comparison { list-style: none; margin: 30px 0 48px; padding: 0; }
+.ww-copy .ww-comparison > li { margin: 0; padding: 32px 0; }
+.ww-copy .ww-comparison > li:first-child { padding-top: 0; }
+.ww-copy .ww-comparison > li + li { border-top: 1px solid #e7e1f3; }
+.ww-comparison-number { color: #6d55d7; font: 700 15px/1 "PT Sans", sans-serif; letter-spacing: .08em; }
+.ww-copy .ww-comparison h3 { margin: 12px 0 0; font-size: 20px; line-height: 1.35; }
+.ww-comparison-media, .ww-copy .ww-program-previews .ww-evidence-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
 }
-.ww-copy .ww-comparison-row > p { margin: 0; }
-.ww-copy .ww-comparison-row .ww-phone-recordings,
-.ww-copy .ww-comparison-row .ww-program-previews {
-  width: 100%; max-width: none; margin: 0; padding: 0;
-  border: 0; background: transparent;
+.ww-comparison-media { margin-top: 26px; }
+.ww-copy .ww-comparison-media figure, .ww-copy .ww-comparison .ww-program-previews {
+  display: block; float: none; clear: none; width: 100%; max-width: none;
+  margin: 0; padding: 0; border: 0; background: transparent;
 }
-.ww-copy .ww-comparison-row .ww-phone-recordings,
-.ww-copy .ww-comparison-row .ww-evidence-grid { gap: 14px; }
-.ww-copy .ww-comparison-row .ww-program-previews img { width: 100%; height: auto; max-height: none; }
-.ww-copy .ww-comparison-row .ww-closed-image img { display: block; width: 100%; height: auto; }
-.ww-closed-visual { display: block; position: relative; }
-.ww-closed-visual::after { content: ""; position: absolute; inset: 49% -2% auto; height: 11%; border: 2px solid #e9ba32; pointer-events: none; }
+.ww-copy .ww-comparison .ww-program-previews { margin-top: 26px; }
+.project-info-value.content.ww-copy .ww-comparison :is(figcaption, .ww-evidence-label) {
+  display: block; margin: 0 0 10px; color: #5040a1; text-align: left;
+  font: 700 16px/1.4 "PT Sans", sans-serif; letter-spacing: normal;
+}
+.ww-copy .ww-comparison :is(figure, .ww-evidence-item) > p {
+  margin: 0 0 18px; font: 400 16px/1.6 "PT Sans", sans-serif;
+}
+.ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a {
+  display: flex; justify-content: center; padding: 14px; background: #faf8fd;
+  border: 1px solid #e0d9ed; border-radius: 8px;
+}
+.ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a:hover { border-color: #6d55d7; }
+.ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a:focus-visible { outline: 3px solid #4830e6; outline-offset: 4px; }
+.ww-copy .ww-comparison img { display: block; width: 100%; max-width: 230px; height: auto; max-height: none; margin: 0; }
 @media (max-width: 767px) {
-  .ww-comparison-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .ww-copy .ww-comparison-row .ww-phone-recordings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ww-copy .ww-comparison > li { margin-bottom: 48px; }
+  .ww-comparison-media, .ww-copy .ww-program-previews .ww-evidence-grid { grid-template-columns: 1fr; }
 }

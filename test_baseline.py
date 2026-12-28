@@ -1065,39 +1065,19 @@ class BaselineTests(unittest.TestCase):
             "We compared Women’s Wilderness to Backcountry Beauties. I was responsible for searching for a specific program and event, and this is what I uncovered:",
         )
 
-    def test_womens_wilderness_mobile_walkthroughs(self):
+    def test_womens_wilderness_comparison_screenshots(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         points = soup.select(".ww-comparison > li")
-        self.assertEqual([point.h3.get_text() for point in points], ["01/ Program categories", "02/ Program card details", "03/ Closed events"])
-        self.assertEqual(
-            [f["data-recording"] for f in points[0].select(".ww-phone-recording")],
-            ["ww-program-list", "bb-trips-list"],
-        )
-        self.assertEqual(
-            [f.figcaption.get_text(strip=True) for f in points[0].select(".ww-phone-recording")],
-            ["Women’s Wilderness", "Backcountry Beauties"],
-        )
-        self.assertEqual(
-            [f["data-recording"] for f in points[2].select(".ww-phone-recording[data-recording]")],
-            ["bb-waitlist"],
-        )
-        self.assertEqual(len(points[1].select(".ww-program-previews img")), 2)
-        self.assertIsNotNone(points[2].select_one(".ww-closed-image img"))
-        self.assertEqual(len(soup.select(".ww-phone-recording[data-recording]")), 3)
-        for figure in soup.select(".ww-phone-recording[data-recording]"):
-            self.assertEqual(figure.find_all(recursive=False)[0].name, "figcaption")
-            video = figure.select_one(".ww-phone-frame video")
-            self.assertIsNotNone(video)
-            for attribute in ("autoplay", "loop", "muted", "playsinline"):
-                self.assertIn(attribute, video.attrs)
-            self.assertNotIn("controls", video.attrs)
-            self.assertFalse(figure.select("button"))
-            self.assertTrue(video["aria-label"])
-            self.assertEqual([source["type"] for source in video.select("source")], ["video/webm", "video/mp4"])
-            for url in [source["src"] for source in video.select("source")] + [video["poster"]]:
-                asset = ROOT / urlsplit(url).path.lstrip("/")
-                self.assertTrue(asset.is_file())
-                self.assertIn("?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12], url)
+        self.assertEqual([point.h3.get_text() for point in points], ["Program categories", "Program card details", "Closed events"])
+        self.assertEqual([point.select_one(".ww-comparison-number").get_text() for point in points], ["01 / COMPARISON", "02 / COMPARISON", "03 / COMPARISON"])
+        for point in points:
+            self.assertFalse(point.select("video"))
+            self.assertEqual(len(point.select("img")), 2)
+            for image in point.select("img"):
+                self.assertTrue(image["alt"])
+                self.assertEqual(image.parent["href"], image["src"])
+                asset = ROOT / urlsplit(image["src"]).path.lstrip("/")
+                self.assertIn("?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12], image["src"])
 
     def test_womens_wilderness_reference_phone_frame(self):
         metadata = json.loads((ROOT.parent / "content/sources/womens-wilderness-video-frames.json").read_text())
