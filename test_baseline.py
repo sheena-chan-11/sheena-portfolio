@@ -664,7 +664,7 @@ class BaselineTests(unittest.TestCase):
             "Improve program filtering",
             "Communicate registration availability clearly",
             "searching for a specific program and event",
-            "activity overview cards to highlight essential program details",
+            "Activity overview cards highlight essential program details",
             "six usability interviews with women in Colorado",
             "FAQ – Adult Courses",
             "consistent terminology",
@@ -808,8 +808,8 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(note.em.get_text(), note.get_text())
         self.assertEqual(soup.select_one("#user-interviews").get_text(), "Understanding Users Through Usability Interviews")
         intro = soup.select_one("#user-interviews")
-        self.assertIn("Our competitive analysis helped us identify potential challenges", intro.find_next_sibling("p").get_text())
-        self.assertEqual(intro.find_next_sibling("p").find_next_sibling("p").find_next_sibling("p").get_text(), "We focused on three areas:")
+        self.assertIn("Our competitive analysis revealed challenges in how visitors find outdoor programs", intro.find_next_sibling("p").get_text())
+        self.assertEqual(intro.find_next_sibling("p").find_next_sibling("p").get_text(), "We focused on three key areas:")
         # Scoped native smooth scrolling honors sticky-header scroll padding.
         script = soup.select_one("#ww-topic-navigation").get_text()
         self.assertIn("stopPropagation", script)
@@ -1079,6 +1079,7 @@ class BaselineTests(unittest.TestCase):
         points = soup.select(".ww-comparison > li")
         self.assertEqual([point.h3.get_text() for point in points], ["Program categories", "Program card details", "Closed events"])
         self.assertFalse(soup.select(".ww-comparison-number"))
+        self.assertEqual([p.get_text() for p in soup.select(".ww-comparison > li p")], ["First-time users may need time to understand the differences between them.", "All the activities are listed under Trips.", "Activity overview cards highlight essential program details for each activity.", "Users need to visit each event page to find the event details.", "Users need to visit the activity’s program page to find out if registration has closed.", "Users have the option to join the waitlist for these events."])
         for point in points:
             self.assertFalse(point.select("video"))
             self.assertEqual(len(point.select("img")), 2)
