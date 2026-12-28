@@ -523,7 +523,7 @@
   width: auto; height: 300px; max-width: 100%; max-height: 300px; object-fit: contain;
 }
 .ww-shot-wrap { display: inline-block; position: relative; line-height: 0; }
-.ww-shot-wrap::after { content: ""; position: absolute; box-sizing: border-box; border: 2px solid #e6b725; pointer-events: none; }
+.ww-shot-wrap::after { content: ""; position: absolute; box-sizing: border-box; border: 3px solid #ffcc00; box-shadow: 0 0 0 1px #704e00; pointer-events: none; }
 .ww-mark-categories::after { left: 6%; right: 6%; top: 25%; height: 45%; }
 .ww-mark-trips::after { left: 6%; right: 6%; top: 39%; height: 8%; }
 .ww-mark-closed::after { left: 8%; right: 8%; top: 50%; height: 10%; }

@@ -1086,6 +1086,7 @@ class BaselineTests(unittest.TestCase):
                 self.assertIn("?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12], image["src"])
 
         self.assertEqual(len(soup.select(".ww-shot-wrap")), 4)
+        self.assertIn("border: 3px solid #ffcc00; box-shadow: 0 0 0 1px #704e00", (ROOT / "assets/womens-wilderness.css").read_text())
         self.assertIn('color: #08082c; font: 400 16px/1.6 "PT Sans"', (ROOT / "assets/womens-wilderness.css").read_text())
         rows = soup.select(".ww-benchmark tbody tr")
         self.assertEqual([r.th.get_text(strip=True) for r in rows], ["Time on task", "Task success", "Ease of use"])
