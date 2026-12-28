@@ -75,7 +75,8 @@ integrity hashes.
 - The three competitive-analysis comparisons use still screenshots in a
   compact, two-column layout inspired by Step by Step. The comparisons stack
   on small screens; highlighted images link to their full-size versions. A
-  benchmark table follows the three comparisons.
+  benchmark table follows the three comparisons. Frame 52-inspired callouts,
+  key insights, and a brief summary highlight the existing research.
 - Women's Wilderness interview topics link directly to their corresponding
   findings and recommendations, with an explanatory note and smooth scrolling
   that clears the sticky header. URL fragments and heading focus are preserved;
