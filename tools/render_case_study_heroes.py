@@ -314,7 +314,9 @@ def render(slug):
         mock = Image.open(ASSETS / "ww-laptop-mockup.png").convert("RGB")
         hero = mock.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
         mobile = mock.crop((300, 0, 1560, mock.height)).resize((MW, round(MW * mock.height / 1260)), Image.LANCZOS)
-        thumb = ww_thumbnail(mock)
+        # Portrait crop centred on the phone with the laptop edge for context (no painted fill).
+        tw = round(651 * 1200 / 1712)
+        thumb = mock.crop((1160, 290, 1160 + tw, 941)).resize((1200, 1712), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2))
         thumb.save(ASSETS / "womens-wilderness-thumbnail.jpg", quality=90, optimize=True)
         thumb.resize((600, 856), Image.LANCZOS).save(ASSETS / "womens-wilderness-thumbnail-600.jpg", quality=90, optimize=True)
     elif slug == "womens-wilderness" and FULL_SCENE:
