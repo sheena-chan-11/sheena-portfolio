@@ -762,7 +762,7 @@ class BaselineTests(unittest.TestCase):
         background = soup.select(".ww-copy")[0]
         paragraphs = background.find_all("p", recursive=False)
         self.assertEqual(
-            background.find("h3").get_text(),
+            soup.select_one("#overview h2").get_text(),
             "Do you notice that boys tend to participate in outdoor activities more than girls?",
         )
         self.assertIn("face financial barriers or feel scrutinized in outdoor spaces", paragraphs[0].get_text())
