@@ -93,8 +93,10 @@ integrity hashes.
   unchanged. Mask geometry and integrity checks are in
   `content/sources/womens-wilderness-transparent-previews.json`.
 - The first finding shows paired static “Original” / “Proposed” navigation
-  mockups. Yellow rectangles identify only the updated “Courses” words in the
-  proposed view, not existing FAQ labels. Each image opens at full size.
+  mockups. Phone images are capped at the same 300px height as the competitive
+  comparison phones; desktop screenshots keep their landscape proportions.
+  Yellow rectangles identify only the updated “Courses” words, not existing
+  FAQ labels. Each image opens at full size.
 - Finding 2 pairs the owner's original desktop screenshot with a proposed
   filter animation, each inside a browser frame showing
   `womenswilderness.org/programs/`. Yellow rectangles outline “All Adult,”

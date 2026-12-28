@@ -330,24 +330,27 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  max-width: 760px;
+  max-width: 480px;
   margin: 0 auto;
 }
 .ww-naming-screen { min-width: 0; }
 .project-info-value.content.ww-copy .ww-finding .ww-naming-screen .ww-evidence-label { text-align: center; }
 .ww-naming-screen a {
-  display: block;
+  display: flex;
+  justify-content: center;
   padding: 16px;
   border: 1px solid #e7e1f3;
   border-radius: 10px;
   background: #faf9fd;
 }
 .ww-copy .ww-evidence .ww-naming-screen img {
-  width: 100%;
-  max-height: none;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 300px;
 }
 @media (max-width: 600px) {
-  .ww-naming-screens { grid-template-columns: minmax(0, 360px); justify-content: center; }
+  .ww-naming-screens { grid-template-columns: minmax(0, 228px); justify-content: center; }
 }
 .ww-copy .ww-evidence figcaption {
   display: block;
