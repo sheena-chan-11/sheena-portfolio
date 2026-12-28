@@ -1067,6 +1067,28 @@ class BaselineTests(unittest.TestCase):
         self.assertNotIn("aria-describedby", video.attrs)
         self.assertIn("Adult is preselected", video["aria-label"])
 
+    def test_womens_wilderness_separates_findings_from_recommendations(self):
+        soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
+        findings = soup.select(".ww-finding")
+        expected_observations = ["A few participants were unsure", "Some participants wanted to combine", "Some participants encountered events"]
+        expected_recommendations = ["Use consistent terminology", "Allow visitors to combine", "Clearly display registration status"]
+        self.assertEqual(len(findings), 3)
+        for finding, observation_text, recommendation_text in zip(findings, expected_observations, expected_recommendations):
+            observation = finding.select_one(":scope > .ww-finding-observation")
+            callout = finding.select_one(":scope > .ww-recommendation")
+            self.assertEqual(observation.strong.get_text(strip=True), "What we learned:")
+            self.assertIn(observation_text, observation.get_text(" ", strip=True))
+            self.assertEqual(callout.strong.get_text(strip=True), "Recommendation:")
+            self.assertIn(recommendation_text, callout.get_text(" ", strip=True))
+            self.assertIs(observation.find_next_sibling(), callout)
+            self.assertIn("ww-insight-sources", callout.find_next_sibling().get("class", []))
+        self.assertEqual(len(findings[2].select(".ww-recommendation p")), 2)
+        self.assertIn("cancellation waitlist", findings[2].select_one(".ww-recommendation").get_text())
+        css = (ROOT / "assets/womens-wilderness.css").read_text()
+        self.assertIn("border-left: 3px solid #4830e6", css)
+        self.assertIn(".ww-finding .ww-recommendation", css)
+        self.assertIn("background: #f5f3ff", css)
+
     def test_womens_wilderness_recommendation_sources(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         expected = [

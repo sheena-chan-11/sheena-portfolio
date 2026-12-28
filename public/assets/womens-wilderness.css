@@ -604,6 +604,11 @@
 .ww-finding + .ww-finding { border-top: 1px solid #e7e1f3; }
 .project-info-value.content.ww-copy .ww-finding h3 { margin: 0 0 12px; font-size: 20px; }
 .project-info-value.content.ww-copy .ww-finding > p { font-size: 16px; line-height: 1.6; }
+/* Separate participant findings from the recommended response, as in Step by Step. */
+.ww-finding .ww-recommendation { margin-top: 16px; padding: 14px 16px; border-left: 3px solid #4830e6; border-radius: 0 6px 6px 0; background: #f5f3ff; color: #08082c; }
+.project-info-value.content.ww-copy .ww-recommendation > strong { display: block; margin-bottom: 5px; color: #4830e6; font: 700 16px/1.4 "PT Sans", sans-serif; letter-spacing: .01em; }
+.project-info-value.content.ww-copy .ww-recommendation p { margin: 0; font-size: 16px; line-height: 1.6; }
+.project-info-value.content.ww-copy .ww-recommendation p + p { margin-top: 10px; }
 /* Source chips follow the Step by Step research-source palette. */
 .ww-insight-sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin-top: 16px; color: #5c5872; font: 400 15px/1.5 "PT Sans", sans-serif; }
 .ww-copy .ww-insight-sources ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }

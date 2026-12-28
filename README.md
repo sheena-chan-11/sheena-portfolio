@@ -96,8 +96,9 @@ integrity hashes.
   mockups. Phone images are capped at the same 300px height as the competitive
   comparison phones; desktop screenshots keep their landscape proportions.
   Yellow rectangles identify only the updated “Courses” words, not existing
-  FAQ labels. Each image opens at full size. Color-coded source chips identify
-  the research methods supporting each recommendation.
+  FAQ labels. Each image opens at full size. Step by Step-style callouts
+  distinguish participant findings from the recommendations; color-coded
+  source chips identify the supporting research methods.
 - Finding 2 pairs the owner's original desktop screenshot with a proposed
   filter animation, each inside a browser frame showing
   `womenswilderness.org/programs/`. Yellow rectangles outline “All Adult,”
