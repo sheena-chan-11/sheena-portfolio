@@ -665,7 +665,7 @@ class BaselineTests(unittest.TestCase):
             "Communicate registration availability clearly",
             "searching for a specific program and event",
             "activity overview cards to highlight essential program details",
-            "6 potential participants",
+            "six usability interviews with women in Colorado",
             "FAQ – Adult Courses",
             "consistent terminology",
             "activity, age, and program-type filters",
@@ -774,7 +774,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(paragraphs[3].get_text(), "Through research, we identified opportunities to:")
         self.assertEqual(
             soup.select_one(".design-process > .section-title-wrapper h2").get_text(),
-            "Comparing program discovery",
+            "Comparing how women’s outdoor nonprofits design program and event discovery workflows",
         )
         self.assertNotIn("The process involved", background.get_text())
         self.assertNotIn(
@@ -806,7 +806,10 @@ class BaselineTests(unittest.TestCase):
             "(Select a topic below to scroll to the corresponding findings and recommendations.)",
         )
         self.assertEqual(note.em.get_text(), note.get_text())
-        self.assertEqual(soup.select_one("#user-interviews").get_text(), "User Interview and Analysis")
+        self.assertEqual(soup.select_one("#user-interviews").get_text(), "Understanding Users Through Usability Interviews")
+        intro = soup.select_one("#user-interviews")
+        self.assertIn("Our competitive analysis helped us identify potential challenges", intro.find_next_sibling("p").get_text())
+        self.assertEqual(intro.find_next_sibling("p").find_next_sibling("p").find_next_sibling("p").get_text(), "We focused on three areas:")
         # Scoped native smooth scrolling honors sticky-header scroll padding.
         script = soup.select_one("#ww-topic-navigation").get_text()
         self.assertIn("stopPropagation", script)
