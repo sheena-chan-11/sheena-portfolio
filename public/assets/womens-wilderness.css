@@ -470,5 +470,6 @@
 .project-info-value.content.ww-copy :is(h3, h4, h6, li, strong) { color: inherit; }
 .container.design-process > .section-title-wrapper.float-right { margin-top: 56px; }
 
-/* Keep the section accent visible when the overview heading wraps. */
-#overview .section-title-line { flex: 0 0 40px; }
+/* Keep section accents visible when long headings wrap. */
+#overview .section-title-line,
+.design-process > .section-title-wrapper .section-title-line { flex: 0 0 40px; }

@@ -772,6 +772,10 @@ class BaselineTests(unittest.TestCase):
             "How might we help visitors easily discover outdoor programs that align with their interests while navigating the Women’s Wilderness website?",
         )
         self.assertEqual(paragraphs[3].get_text(), "Through research, we identified opportunities to:")
+        self.assertEqual(
+            soup.select_one(".design-process > .section-title-wrapper h2").get_text(),
+            "Conduct desk research to understand the problem spaces within women’s outdoor nonprofits",
+        )
         self.assertNotIn("The process involved", background.get_text())
         self.assertNotIn(
             "Program previews captured during the competitive review.",
