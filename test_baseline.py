@@ -1089,7 +1089,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(len(soup.select(".ww-comparison .ww-callout")), 6)
         self.assertEqual(len(soup.select(".ww-key-insights li")), 3)
         self.assertIn("registration status", soup.select_one(".ww-benchmark-summary").get_text())
-        self.assertIn("border: 3px solid #ffcc00; box-shadow: 0 0 0 1px #704e00", (ROOT / "assets/womens-wilderness.css").read_text())
+        self.assertIn("border: 1px solid #e6b725; pointer-events: none", (ROOT / "assets/womens-wilderness.css").read_text())
         self.assertIn('color: #08082c; font: 400 16px/1.6 "PT Sans"', (ROOT / "assets/womens-wilderness.css").read_text())
         rows = soup.select(".ww-benchmark tbody tr")
         self.assertEqual([r.th.get_text(strip=True) for r in rows], ["Time on task", "Task success", "Ease of use"])

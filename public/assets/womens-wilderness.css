@@ -523,11 +523,11 @@
   width: auto; height: 300px; max-width: 100%; max-height: 300px; object-fit: contain;
 }
 .ww-shot-wrap { display: inline-block; position: relative; line-height: 0; }
-.ww-shot-wrap::after { content: ""; position: absolute; box-sizing: border-box; border: 3px solid #ffcc00; box-shadow: 0 0 0 1px #704e00; pointer-events: none; }
-.ww-mark-categories::after { left: 6%; right: 6%; top: 25%; height: 45%; }
-.ww-mark-trips::after { left: 6%; right: 6%; top: 39%; height: 8%; }
-.ww-mark-closed::after { left: 8%; right: 8%; top: 50%; height: 10%; }
-.ww-mark-waitlist::after { left: 6%; right: 6%; top: 74%; height: 8%; }
+.ww-shot-wrap::after { content: ""; position: absolute; box-sizing: border-box; border: 1px solid #e6b725; pointer-events: none; }
+.ww-mark-categories::after { left: -10%; right: -10%; top: 25%; height: 45%; }
+.ww-mark-trips::after { left: -10%; right: -10%; top: 39%; height: 8%; }
+.ww-mark-closed::after { left: -10%; right: -10%; top: 50%; height: 10%; }
+.ww-mark-waitlist::after { left: -10%; right: -10%; top: 74%; height: 8%; }
 .ww-benchmark { margin: 0 0 40px; }
 .ww-copy .ww-benchmark h3 { margin: 0 0 10px; font-size: 20px; }
 .ww-copy .ww-benchmark > p { margin: 0 0 16px; }
@@ -554,11 +554,15 @@
 .ww-callout strong { display: block; margin-bottom: 3px; font-weight: 700; }
 .ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a::before {
   content: ""; position: absolute; top: 50%; left: calc(12px + clamp(64px, (100% - 200px) / 2, 120px));
-  right: calc(50% + 75px); border-top: 2px solid #e6b725;
+  right: calc(50% + 90px); border-top: 2px solid #e6b725;
 }
 .ww-copy .ww-comparison .ww-evidence-item > a::before { right: calc(50% + 90px); }
-.ww-copy .ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(2) > a::before { top: 70%; }
-.ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(2) .ww-callout { top: 70%; }
+.ww-comparison > li:nth-child(1) .ww-comparison-media > figure:nth-child(2) .ww-callout,
+.ww-copy .ww-comparison > li:nth-child(1) .ww-comparison-media > figure:nth-child(2) > a::before { top: 43%; }
+.ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(1) .ww-callout,
+.ww-copy .ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(1) > a::before { top: 56%; }
+.ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(2) .ww-callout,
+.ww-copy .ww-comparison > li:nth-child(3) .ww-comparison-media > figure:nth-child(2) > a::before { top: 76%; }
 .ww-benchmark-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 20px; align-items: start; }
 .ww-key-insights { padding: 18px; border: 1px solid #e5def6; border-radius: 10px; background: #f2effb; color: #08082c; }
 .ww-key-insights > strong { display: block; margin-bottom: 8px; color: #5040a1; font: 700 16px/1.4 "PT Sans", sans-serif; }
@@ -569,7 +573,7 @@
 @media (max-width: 767px) {
   .ww-benchmark-grid { grid-template-columns: 1fr; }
   .ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a { justify-content: flex-end; padding-right: 18px; }
-  .ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a::before { right: 165px; }
+  .ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a::before { right: 180px; }
   .ww-copy .ww-comparison .ww-evidence-item > a::before { right: 194px; }
 }
 @media (max-width: 380px) { .ww-callout { padding: 7px; font-size: 11px; } }
