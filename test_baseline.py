@@ -682,7 +682,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(len(soup.select(".ww-copy h4")), 3)
         self.assertEqual(soup.select_one("#challenge h2").get_text(strip=True), "Limitations")
         self.assertIsNotNone(soup.h1)
-        for obsolete in ("85%", "Age Range:", "Cost Clarity", "Number of Participants", "Involvement - Volunteering"):
+        for obsolete in ("Age Range:", "Cost Clarity", "Number of Participants", "Involvement - Volunteering"):
             self.assertNotIn(obsolete, text)
         self.assertNotIn("***", text)
         self.assertNotIn("Graphics/ video??", text)
@@ -774,7 +774,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(paragraphs[3].get_text(), "Through research, we identified opportunities to:")
         self.assertEqual(
             soup.select_one(".design-process > .section-title-wrapper h2").get_text(),
-            "Conduct desk research to understand the problem spaces within women’s outdoor nonprofits",
+            "Comparing program discovery",
         )
         self.assertNotIn("The process involved", background.get_text())
         self.assertNotIn(
@@ -1069,15 +1069,21 @@ class BaselineTests(unittest.TestCase):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         points = soup.select(".ww-comparison > li")
         self.assertEqual([point.h3.get_text() for point in points], ["Program categories", "Program card details", "Closed events"])
-        self.assertEqual([point.select_one(".ww-comparison-number").get_text() for point in points], ["01 / COMPARISON", "02 / COMPARISON", "03 / COMPARISON"])
+        self.assertFalse(soup.select(".ww-comparison-number"))
         for point in points:
             self.assertFalse(point.select("video"))
             self.assertEqual(len(point.select("img")), 2)
             for image in point.select("img"):
                 self.assertTrue(image["alt"])
-                self.assertEqual(image.parent["href"], image["src"])
+                self.assertEqual(image.find_parent("a")["href"], image["src"])
                 asset = ROOT / urlsplit(image["src"]).path.lstrip("/")
                 self.assertIn("?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12], image["src"])
+
+        self.assertEqual(len(soup.select(".ww-shot-wrap")), 4)
+        rows = soup.select(".ww-benchmark tbody tr")
+        self.assertEqual([r.th.get_text(strip=True) for r in rows], ["Time on task", "Task success", "Ease of use"])
+        self.assertEqual([[cell.get_text(strip=True) for cell in row.select("td")] for row in rows], [["B", "A"], ["B", "B"], ["A", "B"]])
+        self.assertIn("C: 46–70% Okay", soup.select_one(".ww-benchmark-legend").get_text())
 
     def test_womens_wilderness_reference_phone_frame(self):
         metadata = json.loads((ROOT.parent / "content/sources/womens-wilderness-video-frames.json").read_text())

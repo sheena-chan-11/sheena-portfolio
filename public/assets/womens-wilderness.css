@@ -474,12 +474,11 @@
 #overview .section-title-line,
 .design-process > .section-title-wrapper .section-title-line { flex: 0 0 40px; }
 
-/* Comparison findings follow the Step by Step case study's numbered sections. */
+/* Comparison findings follow the Step by Step case study’s visual style. */
 .ww-copy .ww-comparison { list-style: none; margin: 30px 0 48px; padding: 0; }
 .ww-copy .ww-comparison > li { margin: 0; padding: 32px 0; }
 .ww-copy .ww-comparison > li:first-child { padding-top: 0; }
 .ww-copy .ww-comparison > li + li { border-top: 1px solid #e7e1f3; }
-.ww-comparison-number { color: #6d55d7; font: 700 15px/1 "PT Sans", sans-serif; letter-spacing: .08em; }
 .ww-copy .ww-comparison h3 { margin: 12px 0 0; font-size: 20px; line-height: 1.35; }
 .ww-comparison-media, .ww-copy .ww-program-previews .ww-evidence-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
@@ -507,3 +506,38 @@
 @media (max-width: 767px) {
   .ww-comparison-media, .ww-copy .ww-program-previews .ww-evidence-grid { grid-template-columns: 1fr; }
 }
+
+/* Compact, aligned comparison screens and benchmark table. */
+.ww-copy .ww-comparison { margin: 24px 0 20px; }
+.ww-copy .ww-comparison > li { padding: 24px 0; }
+.ww-copy .ww-comparison h3 { margin: 0; }
+.ww-comparison-media, .ww-copy .ww-comparison .ww-program-previews { margin-top: 16px; }
+.ww-copy .ww-comparison-media figure, .ww-copy .ww-program-previews .ww-evidence-item {
+  display: flex; flex-direction: column; min-width: 0;
+}
+.ww-copy .ww-comparison :is(figure, .ww-evidence-item) > p { margin-bottom: 12px; }
+.ww-copy .ww-comparison :is(figure, .ww-evidence-item) > a {
+  box-sizing: border-box; align-items: center; height: 320px; margin-top: auto; padding: 10px;
+}
+.ww-copy .ww-comparison :is(figure, .ww-evidence-item) img {
+  width: auto; height: 300px; max-width: 100%; max-height: 300px; object-fit: contain;
+}
+.ww-shot-wrap { display: inline-block; position: relative; line-height: 0; }
+.ww-shot-wrap::after { content: ""; position: absolute; box-sizing: border-box; border: 2px solid #e6b725; pointer-events: none; }
+.ww-mark-categories::after { left: 6%; right: 6%; top: 25%; height: 45%; }
+.ww-mark-trips::after { left: 6%; right: 6%; top: 39%; height: 8%; }
+.ww-mark-closed::after { left: 8%; right: 8%; top: 50%; height: 10%; }
+.ww-mark-waitlist::after { left: 6%; right: 6%; top: 74%; height: 8%; }
+.ww-benchmark { margin: 0 0 40px; }
+.ww-copy .ww-benchmark h3 { margin: 0 0 10px; font-size: 20px; }
+.ww-copy .ww-benchmark > p { margin: 0 0 16px; }
+.ww-table-scroll { overflow-x: auto; }
+.ww-benchmark table { border-collapse: collapse; width: 100%; text-align: left; font: 400 16px/1.4 "PT Sans", sans-serif; }
+.ww-benchmark th, .ww-benchmark td { padding: 9px 12px; border-bottom: 1px solid #e7e1f3; }
+.ww-benchmark thead th:not(:first-child), .ww-benchmark td { text-align: center; }
+.ww-benchmark th { font-weight: 700; }
+.ww-grade { display: inline-block; min-width: 32px; padding: 4px 6px; text-align: center; border-radius: 4px; font-weight: 700; }
+.ww-grade-a { background: #00c39a; color: #08082c; }
+.ww-grade-b { background: #176139; color: #fff; }
+.ww-copy .ww-benchmark .ww-benchmark-legend { margin: 12px 0 0; color: #5c5872; font: 400 14px/1.5 "PT Sans", sans-serif; }
+.ww-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
