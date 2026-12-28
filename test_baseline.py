@@ -684,6 +684,11 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(soup.select_one("#challenge h2").get_text(strip=True), "Limitations")
         client_heading = soup.select_one("#client-response")
         self.assertEqual(client_heading.name, "h2")
+        process_container = soup.select_one(".design-process")
+        self.assertIs(client_heading.parent.parent, process_container)
+        self.assertIs(soup.select_one("#findings").parent.parent, process_container)
+        self.assertIs(soup.select_one("#user-interviews").parent.parent, process_container)
+        self.assertIsNotNone(soup.select_one(".page-wrapper #challenge"))
         self.assertIsNotNone(client_heading.parent.find_next_sibling("div", class_="ww-copy").select_one("blockquote"))
         self.assertIsNotNone(soup.h1)
         for obsolete in ("Age Range:", "Cost Clarity", "Number of Participants", "Involvement - Volunteering"):
