@@ -119,7 +119,8 @@ integrity hashes.
   `content/sources/womens-wilderness-filter-animation.json`. The full-size
   link opens the VP9/WebM copy; the embedded player retains MP4 as a fallback.
 - The Original program cards and Proposed availability label screenshots are
-  stacked vertically at the same full width as the browser screens above.
+  paired side by side on larger screens and stacked on smaller screens, like
+  the browser views above.
   Each unmodified 1440×800 source screenshot already includes its own browser
   chrome and address bar, so no extra frame is added; both retain the same
   display size and aspect ratio as they scale responsively.

@@ -680,7 +680,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(len(soup.select(".ww-comparison > li")), 3)
         self.assertEqual([h.get_text() for h in soup.select("#challenge .ww-limitation h3")], ["Compare more organizations", "Include parents", "Test the recommendations"])
         self.assertEqual(len(soup.select("#challenge .ww-limitation p")), 3)
-        self.assertEqual(len(soup.select(".ww-copy h4")), 3)
+        self.assertEqual(len(soup.select(".ww-finding h3")), 3)
         self.assertEqual(soup.select_one("#challenge h2").get_text(strip=True), "Limitations")
         client_heading = soup.select_one("#client-response")
         self.assertEqual(client_heading.name, "h2")
@@ -720,7 +720,7 @@ class BaselineTests(unittest.TestCase):
         previous = next(a for a in soup.select(".project-page a") if a.get_text(strip=True) == "Prev Project")
         self.assertEqual(previous["href"], "/project/step-by-step")
 
-    def test_womens_wilderness_registration_screens_are_stacked_at_matching_size(self):
+    def test_womens_wilderness_registration_screens_are_paired_at_matching_size(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         figure = soup.select_one(".ww-registration-comparison")
         self.assertIsNotNone(figure)
@@ -754,7 +754,7 @@ class BaselineTests(unittest.TestCase):
         css = (ROOT / "assets/womens-wilderness.css").read_text()
         self.assertRegex(
             css,
-            r"\.ww-registration-screens\s*\{\s*display:\s*flex;\s*flex-direction:\s*column;\s*gap:\s*32px;",
+            r"\.ww-registration-screens\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);\s*gap:\s*18px;",
         )
         self.assertIn(".ww-copy .ww-evidence .ww-registration-screen img", css)
         self.assertRegex(css, r"\.ww-copy \.ww-evidence \.ww-registration-screen img\s*\{[^}]*width:\s*100%;[^}]*max-height:\s*none;")
@@ -801,7 +801,7 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(link["href"], "#" + target)
             headings = soup.find_all(id=target)
             self.assertEqual(len(headings), 1)
-            self.assertEqual(headings[0].name, "h4")
+            self.assertEqual(headings[0].name, "h3")
             self.assertEqual(headings[0]["tabindex"], "-1")
             self.assertTrue(headings[0].get_text().endswith(label))
         note = topics.find_previous_sibling()
@@ -835,7 +835,7 @@ class BaselineTests(unittest.TestCase):
         group = soup.select_one(".ww-synthesis")
         self.assertIs(color.parent, group)
         self.assertIs(trends.parent, group)
-        self.assertEqual(group.parent.find_next_sibling()["id"], "findings")
+        self.assertEqual(group.parent.parent.find_next_sibling().select_one("#findings").get_text(), "Recommendation to Improve Program Discovery")
         self.assertIsNotNone(soup.select_one(".ww-synthesis-layout .ww-synthesis-copy"))
         self.assertEqual(soup.select_one(".ww-synthesis-note").get_text(), "Select an image to view it full size.")
         self.assertEqual(len(group.select(":scope > figure")), 2)
@@ -900,7 +900,7 @@ class BaselineTests(unittest.TestCase):
         figure = soup.select_one("#finding-site-navigation").find_next("figure")
         self.assertIn("ww-naming-comparison", figure["class"])
         self.assertEqual(len(figure.select("video")), 1)  # One shared playback clock.
-        self.assertEqual(figure.find_next_sibling()["id"], "finding-program-discovery")
+        self.assertEqual(figure.parent.find_next_sibling().select_one("h3")["id"], "finding-program-discovery")
         video = figure.video
         self.assertEqual((video["width"], video["height"]), ("1000", "956"))
         for attribute in ("autoplay", "muted", "loop", "playsinline"):
@@ -958,7 +958,10 @@ class BaselineTests(unittest.TestCase):
     def test_womens_wilderness_hiking_filter_animation(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         figure = soup.select_one(".ww-filter-comparison")
-        self.assertEqual(figure.find_previous("h4")["id"], "finding-program-discovery")
+        css = (ROOT / "assets/womens-wilderness.css").read_text()
+        self.assertIn(".ww-copy .ww-finding .ww-filter-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", css)
+        self.assertIn(".ww-copy .ww-finding .ww-filter-comparison, .ww-registration-screens { grid-template-columns: 1fr; }", css)
+        self.assertEqual(figure.find_previous("h3")["id"], "finding-program-discovery")
         self.assertEqual([x.get_text() for x in figure.select(".ww-filter-view > figcaption")],
                          ["Original", "Proposed interaction"])
         metadata = json.loads((ROOT.parent / "content/sources/womens-wilderness-filter-animation.json").read_text())
