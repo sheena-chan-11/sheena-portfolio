@@ -408,6 +408,22 @@ class BaselineTests(unittest.TestCase):
                 self.assertEqual(url.query, f"v={digest}")
         self.assertNotIn("coming soon", text.lower())
 
+    def test_step_by_step_reveals_are_progressive_and_accessible(self):
+        soup = BeautifulSoup((ROOT / "project/step-by-step/index.html").read_text(), "html.parser")
+        asset = ROOT / "assets/step-by-step-reveal.js"
+        version = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        self.assertIsNotNone(soup.select_one(f'script[src="/assets/step-by-step-reveal.js?v={version}"][defer]'))
+        self.assertFalse(soup.select(".step-reveal--pending"))
+        script = asset.read_text()
+        for safety in ("IntersectionObserver", "prefers-reduced-motion: reduce", "focusin", "hashchange", "observer.unobserve", "observer.disconnect"):
+            self.assertIn(safety, script)
+        self.assertIn('document.querySelector(".step-case")', script)
+        css = (ROOT / "assets/step-by-step-case-study.css").read_text()
+        self.assertIn("transform: translateX(-80px)", css)
+        self.assertIn("transform: translateX(-16px)", css)
+        self.assertIn("transition: transform 800ms ease", css)
+        self.assertIn("@media print, (prefers-reduced-motion: reduce)", css)
+
     def test_step_by_step_mockups_are_cache_versioned(self):
         for name in ("index.html", "latestprojects/index.html", "aboutme/index.html", "project/step-by-step/index.html"):
             soup = BeautifulSoup((ROOT / name).read_text(), "html.parser")
