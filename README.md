@@ -77,13 +77,10 @@ integrity hashes.
   on small screens; highlighted images link to their full-size versions. A
   benchmark table follows the three comparisons in a compact split layout with
   its summary. Frame 52-inspired callouts highlight the existing research.
-- Women's Wilderness interview topics link directly to their corresponding
-  findings and recommendations, with an explanatory note and smooth scrolling
-  that clears the sticky header. URL fragments and heading focus are preserved;
-  reduced-motion users get an immediate jump. The Background summary focuses on
-  opportunities rather than repeating the overview's research-methods list.
-- “Understanding Users Through Usability Interviews” includes a parenthesized, italic navigation
-  note. A Step by Step-inspired split layout pairs the synthesis description
+- Women's Wilderness interview topics are listed as plain text. The Background
+  summary focuses on opportunities rather than repeating the overview's methods.
+- “Understanding Users Through Usability Interviews” uses a Step by Step-inspired
+  split layout that pairs the synthesis description
   with an evidence panel; the table is capped at 520px wide. The first caption explains how the
   coding identified participants with similar thoughts, actions, or feelings.
   Both images open full-size.
@@ -95,13 +92,9 @@ integrity hashes.
   including their sides outside the hardware. Reference screenshots remain
   unchanged. Mask geometry and integrity checks are in
   `content/sources/womens-wilderness-transparent-previews.json`.
-- The first finding uses the owner's additional homepage/navigation recording
-  as an “Original” / “Proposed” terminology comparison. Both framed phones and
-  labels are baked into one video, so playback, seeking, buffering, and looping
-  cannot drift. Both views use black browser chrome; prominent yellow
-  rectangles identify only the updated “Courses” words in the proposed view,
-  not existing FAQ labels. WebM is offered before MP4, with a full-size
-  comparison link for closer inspection.
+- The first finding shows paired static “Original” / “Proposed” navigation
+  mockups. Yellow rectangles identify only the updated “Courses” words in the
+  proposed view, not existing FAQ labels. Each image opens at full size.
 - Finding 2 pairs the owner's original desktop screenshot with a proposed
   filter animation, each inside a browser frame showing
   `womenswilderness.org/programs/`. Yellow rectangles outline “All Adult,”

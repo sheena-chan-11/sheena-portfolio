@@ -791,46 +791,23 @@ class BaselineTests(unittest.TestCase):
             soup.get_text(),
         )
 
-    def test_womens_wilderness_interview_topic_links(self):
+    def test_womens_wilderness_interview_topics_are_plain_text(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         interview_copy = soup.select_one("#user-interviews").parent.find_next_sibling("div", class_="ww-copy")
         topics = interview_copy.find("ol", recursive=False)
-        expected = [
-            ("Site navigation and other information exploration", "finding-site-navigation"),
-            ("Activities and programs discovery", "finding-program-discovery"),
-            ("Activity Registration", "finding-activity-registration"),
-        ]
-        self.assertEqual(len(topics.select("a")), 3)
-        for link, (label, target) in zip(topics.select("a"), expected):
-            self.assertEqual(link.get_text(), label)
-            self.assertEqual(link["href"], "#" + target)
-            headings = soup.find_all(id=target)
-            self.assertEqual(len(headings), 1)
-            self.assertEqual(headings[0].name, "h3")
-            self.assertEqual(headings[0]["tabindex"], "-1")
-            self.assertTrue(headings[0].get_text().endswith(label))
-        note = topics.find_previous_sibling()
-        self.assertIn("ww-topic-note", note.get("class", []))
-        self.assertEqual(
-            note.get_text(),
-            "(Select a topic below to scroll to the corresponding findings and recommendations.)",
-        )
-        self.assertEqual(note.em.get_text(), note.get_text())
+        self.assertEqual([item.get_text(strip=True) for item in topics.select("li")], [
+            "Site navigation and other information exploration",
+            "Activities and programs discovery",
+            "Activity Registration",
+        ])
+        self.assertEqual(len(topics.select("a")), 0)
+        self.assertIsNone(soup.select_one("#ww-topic-navigation"))
+        self.assertIsNone(soup.select_one(".ww-topic-note"))
         self.assertEqual(soup.select_one("#user-interviews").get_text(), "Understanding Users Through Usability Interviews")
         self.assertEqual(soup.select_one("#user-interviews").name, "h2")
         paragraphs = interview_copy.find_all("p", recursive=False)
         self.assertIn("Our competitive analysis revealed challenges in how visitors find outdoor programs", paragraphs[0].get_text())
         self.assertEqual(paragraphs[1].get_text(), "We focused on three key areas:")
-        # Scoped native smooth scrolling honors sticky-header scroll padding.
-        script = soup.select_one("#ww-topic-navigation").get_text()
-        self.assertIn("stopPropagation", script)
-        self.assertIn("preventDefault", script)
-        self.assertIn("scrollIntoView", script)
-        self.assertIn("'smooth'", script)
-        self.assertIn("prefers-reduced-motion: reduce", script)
-        self.assertIn("preventScroll: true", script)
-        self.assertIn("history.pushState", script)
-        self.assertIn("event.ctrlKey", script)
 
     def test_womens_wilderness_data_trends_synthesis(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
@@ -901,39 +878,48 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(entry["checks"]["complete_original_annotation_pixels_retained_exactly"], 8472)
 
     def test_womens_wilderness_naming_comparison(self):
+        from PIL import Image
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")
         figure = soup.select_one("#finding-site-navigation").find_next("figure")
         self.assertIn("ww-naming-comparison", figure["class"])
-        self.assertEqual(len(figure.select("video")), 1)  # One shared playback clock.
+        self.assertEqual(len(figure.select("video")), 0)
         self.assertEqual(figure.parent.find_next_sibling().select_one("h3")["id"], "finding-program-discovery")
-        video = figure.video
-        self.assertEqual((video["width"], video["height"]), ("1000", "956"))
-        for attribute in ("autoplay", "muted", "loop", "playsinline"):
-            self.assertIn(attribute, video.attrs)
-        self.assertNotIn("controls", video.attrs)
-        self.assertEqual(video["preload"], "metadata")
-        self.assertEqual(video["aria-describedby"], figure.figcaption["id"])
-        self.assertIn("Original", video["aria-label"])
-        self.assertIn("proposed", video["aria-label"])
-        self.assertNotIn("Not implemented or usability-tested.", soup.get_text())
+        self.assertEqual([label.get_text(strip=True) for label in figure.select(".ww-evidence-label")], ["Original", "Proposed"])
+        images = figure.select(".ww-naming-screen img")
+        self.assertEqual(len(images), 2)
+        self.assertEqual([Path(urlsplit(image["src"]).path).name for image in images], [
+            "ww-naming-original-still.png", "ww-naming-proposed-still.png",
+        ])
+        sizes = []
+        for image in images:
+            self.assertTrue(image.get("alt"))
+            self.assertEqual(image.parent["href"], image["src"])
+            path = ROOT / urlsplit(image["src"]).path.lstrip("/")
+            self.assertEqual(urlsplit(image["src"]).query, "v=" + hashlib.sha256(path.read_bytes()).hexdigest()[:12])
+            with Image.open(path) as source:
+                sizes.append(source.size)
+                self.assertEqual((int(image["width"]), int(image["height"])), source.size)
+        self.assertEqual(sizes[0], sizes[1])
+        self.assertGreaterEqual(sizes[0][0], 600)
+        stills = json.loads((ROOT.parent / "content/sources/womens-wilderness-naming-stills.json").read_text())
+        self.assertEqual(stills["capture"]["verified_visible_menu"], stills["capture"]["expected_historical_menu"])
+        self.assertTrue(stills["capture"]["validation"]["faq_and_other_navigation_pixels_identical"])
+        self.assertFalse(stills["capture"]["validation"]["website_raster_upsampling"])
+        for item in stills["outputs"]:
+            self.assertEqual(hashlib.sha256((ROOT.parent / item["path"]).read_bytes()).hexdigest(), item["sha256"])
+            self.assertEqual(hashlib.sha256((ROOT.parent / item["frozen_capture"]).read_bytes()).hexdigest(), item["capture_sha256"])
+        self.assertEqual(hashlib.sha256((ROOT.parent / "tools/render_naming_stills.py").read_bytes()).hexdigest(), stills["renderer_sha256"])
         self.assertIn("Proposed terminology", figure.figcaption.get_text())
+        css = (ROOT / "assets/womens-wilderness.css").read_text()
+        self.assertRegex(css, r"\.ww-naming-screens\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)")
+        self.assertIn(".ww-naming-screens { grid-template-columns: minmax(0, 360px);", css)
         metadata = json.loads((ROOT.parent / "content/sources/womens-wilderness-naming-comparison.json").read_text())
         self.assertEqual(metadata["labels"], ["Original", "Proposed"])
         self.assertEqual(metadata["timing"]["frames"], 868)
         self.assertEqual(metadata["timing"]["fps"], 30)
-        self.assertEqual(metadata["canvas"]["phone_size"], [440, 903])
-        self.assertEqual(metadata["canvas"]["phone_origins"], [[20, 44], [540, 44]])
-        outputs = {}
         for item in metadata["outputs"]:
             path = ROOT.parent / item["path"]
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            self.assertEqual(digest, item["sha256"])
-            outputs[path.suffix] = "/assets/" + path.name + "?v=" + digest[:12]
-        sources = video.select("source")
-        self.assertEqual([source["type"] for source in sources], ["video/webm", "video/mp4"])
-        self.assertEqual([source["src"] for source in sources], [outputs[".webm"], outputs[".mp4"]])
-        self.assertEqual(video["poster"], outputs[".jpg"])
-        self.assertEqual(figure.figcaption.a["href"], outputs[".mp4"])
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item["sha256"])
         media = json.loads((ROOT.parent / "content/sources/womens-wilderness-naming-media.json").read_text())
         self.assertEqual(media["changes"], {
             "PARTNERSHIP & CUSTOM PROGRAMS": "PARTNERSHIP & CUSTOM COURSES",
@@ -958,7 +944,7 @@ class BaselineTests(unittest.TestCase):
                     "changed_word_foreground_pixel_identical"):
             self.assertTrue(highlights["invariants"][key])
         self.assertEqual(len(highlights["highlight_frames_by_label"]), 5)
-        self.assertIn("yellow rectangles", figure.figcaption.get_text())
+        self.assertIn("yellow rectangles", figure.figcaption.get_text().lower())
 
     def test_womens_wilderness_hiking_filter_animation(self):
         soup = BeautifulSoup((ROOT / "project/womens-wilderness/index.html").read_text(), "html.parser")

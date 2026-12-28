@@ -261,6 +261,18 @@ retained status/home strips are documented in
   Optional reproduction helper: `tools/prepare_transparent_previews.py`
   (Pillow 13.0.0; not a website/runtime dependency).
 
+### Static original / proposed navigation illustration
+
+- `ww-naming-original-still.png` and `ww-naming-proposed-still.png` use fresh
+  native-3× captures of the Women’s Wilderness menu. The visible menu wording
+  and order match the historical reference; they are not historical recordings.
+- The proposed version changes three “Programs” labels to “Courses,” marked in
+  yellow. The new phone and browser chrome are decorative. The mockup does not
+  document an implemented or tested change.
+- Frozen captures, hashes, and reproduction notes are in
+  `content/sources/womens-wilderness-naming-stills.json`; the offline renderer
+  is `tools/render_naming_stills.py`.
+
 ### Original / proposed terminology walkthrough
 
 - Owner recording: `ScreenRecording_11-01-2026 16-47-16_1.MP4`.

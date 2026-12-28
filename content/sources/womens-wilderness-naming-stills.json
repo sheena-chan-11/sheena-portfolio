@@ -1,0 +1,191 @@
+{
+  "purpose": "Static original-wording / proposed-terminology illustration, not implementation or testing evidence.",
+  "capture": {
+    "captured_utc": "2026-12-28T23:27:16.963339+00:00",
+    "url": "https://womenswilderness.org/",
+    "viewport_css_px": [
+      395,
+      672
+    ],
+    "device_pixel_ratio": 3,
+    "native_source_dimensions": [
+      1185,
+      2016
+    ],
+    "expected_historical_menu": [
+      "ADULT PROGRAMS",
+      "All Adult Programs",
+      "Women\u2019s Adventures",
+      "Trailblazers",
+      "Outdoor WOMEN",
+      "Planning & Financial Aid",
+      "FAQ \u2013 Adult Courses",
+      "YOUTH PROGRAMS",
+      "SUPPORT US",
+      "ABOUT"
+    ],
+    "verified_visible_menu": [
+      "ADULT PROGRAMS",
+      "All Adult Programs",
+      "Women\u2019s Adventures",
+      "Trailblazers",
+      "Outdoor WOMEN",
+      "Planning & Financial Aid",
+      "FAQ \u2013 Adult Courses",
+      "YOUTH PROGRAMS",
+      "SUPPORT US",
+      "ABOUT"
+    ],
+    "resources": {
+      "logo": "https://womenswilderness.org/wp-content/uploads/2021/03/WW_Secondary_White@2x-1024x317.png",
+      "fonts": [
+        "https://womenswilderness.org/wp-content/uploads/elementor/google-fonts/fonts/sourcesanspro-6xk3dsbykcsv-lcoeqqfx1ryoo3qok7l.woff2",
+        "https://womenswilderness.org/wp-content/plugins/elementor/assets/lib/eicons/fonts/eicons.woff2?5.57.0",
+        "https://womenswilderness.org/wp-content/uploads/elementor/google-fonts/fonts/volkhov-slgqmqieojckemnectuehq.woff2",
+        "https://womenswilderness.org/wp-content/uploads/elementor/google-fonts/fonts/caveatbrush-eyq0mazfwr9s9-etzc3fkxt8xlos.woff2",
+        "https://womenswilderness.org/wp-content/uploads/elementor/google-fonts/fonts/sourcesanspro-6xkydsbykcsv-lcoeqqfx1ryoo3i54rwlxdu.woff2",
+        "https://womenswilderness.org/wp-content/uploads/elementor/google-fonts/fonts/sourcesanspro-6xkydsbykcsv-lcoeqqfx1ryoo3ig4vwlxdu.woff2",
+        "https://womenswilderness.org/wp-content/uploads/elementor/google-fonts/fonts/sourcesanspro-6xkydsbykcsv-lcoeqqfx1ryoo3ik4zwlxdu.woff2",
+        "https://womenswilderness.org/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.woff2",
+        "https://womenswilderness.org/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.woff2"
+      ],
+      "menuFont": "500 18px / 20px \"Source Sans Pro\", sans-serif"
+    },
+    "changes": [
+      {
+        "before": "Adult Programs",
+        "after": "Adult Courses",
+        "old": {
+          "x": 78,
+          "y": 116.75,
+          "width": 89,
+          "height": 23,
+          "top": 116.75,
+          "right": 167,
+          "bottom": 139.75,
+          "left": 78
+        },
+        "arrow": {
+          "x": 167,
+          "y": 109.75,
+          "width": 21,
+          "height": 38,
+          "top": 109.75,
+          "right": 188,
+          "bottom": 147.75,
+          "left": 167
+        },
+        "highlight": {
+          "x": 74,
+          "y": 118.75,
+          "width": 72,
+          "height": 20,
+          "top": 118.75,
+          "right": 146,
+          "bottom": 138.75,
+          "left": 74
+        }
+      },
+      {
+        "before": "All Adult Programs",
+        "after": "All Adult Courses",
+        "old": {
+          "x": 97,
+          "y": 172.75,
+          "width": 75,
+          "height": 23,
+          "top": 172.75,
+          "right": 172,
+          "bottom": 195.75,
+          "left": 97
+        },
+        "arrow": null,
+        "highlight": {
+          "x": 93,
+          "y": 174.75,
+          "width": 60,
+          "height": 20,
+          "top": 174.75,
+          "right": 153,
+          "bottom": 194.75,
+          "left": 93
+        }
+      },
+      {
+        "before": "Youth Programs",
+        "after": "Youth Courses",
+        "old": {
+          "x": 83,
+          "y": 508.75,
+          "width": 89,
+          "height": 23,
+          "top": 508.75,
+          "right": 172,
+          "bottom": 531.75,
+          "left": 83
+        },
+        "arrow": {
+          "x": 172,
+          "y": 501.75,
+          "width": 21,
+          "height": 38,
+          "top": 501.75,
+          "right": 193,
+          "bottom": 539.75,
+          "left": 172
+        },
+        "highlight": {
+          "x": 79,
+          "y": 510.75,
+          "width": 72,
+          "height": 20,
+          "top": 510.75,
+          "right": 151,
+          "bottom": 530.75,
+          "left": 79
+        }
+      }
+    ],
+    "background_normalization": "Empty body strip below the expanded menu uses the existing navy #00224a to match the reference; no content or layout changes.",
+    "validation": {
+      "only_three_changed_word_and_arrow_regions_differ": true,
+      "faq_and_other_navigation_pixels_identical": true,
+      "website_raster_upsampling": false
+    }
+  },
+  "method": "Fresh native-3x browser capture whose complete visible menu matches the supplied historical reference. Proposed edits only three Programs words to Courses, with yellow editorial outlines. Both get the same newly drawn vector phone/browser chrome.",
+  "limitations": [
+    "Not the historical recording: fresh source-site capture preserves its visible navigation content and order.",
+    "Original means unchanged source-site wording, not an unmodified device screenshot.",
+    "Silver hardware, browser/status bars, 12:37 clock, and tab count are decorative, not research evidence.",
+    "No AI enhancement, artificial sharpening, or raster enlargement; 1185px website images are placed 1:1.",
+    "Original high-resolution naming recording/lossless intermediates were unavailable locally."
+  ],
+  "outputs": [
+    {
+      "path": "public/assets/ww-naming-original-still.png",
+      "dimensions": [
+        1320,
+        2709
+      ],
+      "sha256": "fc6d9b6ee546e6ef87da4884e2f14a86ca3fc909ebab44695b88d5b3d8c26576",
+      "bytes": 287200,
+      "frozen_capture": "content/sources/womens-wilderness-naming-original-3x.png",
+      "capture_sha256": "33617deee0562dbeee396503009705ab129fa068d3ecb9b40ca7b419874f2fc5"
+    },
+    {
+      "path": "public/assets/ww-naming-proposed-still.png",
+      "dimensions": [
+        1320,
+        2709
+      ],
+      "sha256": "87ed7ddaf7bfccec175eb090c3ea4bc7ddab27827d22673ba9dbeea60b421b2e",
+      "bytes": 286722,
+      "frozen_capture": "content/sources/womens-wilderness-naming-proposed-3x.png",
+      "capture_sha256": "786a51b77602af3b6be3e3811ba006e178172af38df302698d9180e3670e373a"
+    }
+  ],
+  "reproduction": ".venv/bin/python tools/render_naming_stills.py",
+  "refresh_warning": "--recapture reaches the live website and asserts every visible historical menu label; review any future visual changes before replacing frozen captures.",
+  "renderer_sha256": "2b8a087d9b1bfeb53e60f0a6cb53b6405871a0e0a3560336a70bc14eb2e50ef9"
+}

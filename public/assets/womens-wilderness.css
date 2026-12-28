@@ -16,19 +16,6 @@
 .ww-copy p { margin-bottom: 20px; }
 .ww-copy ol { padding-left: 1.5em; }
 .ww-copy li { margin-bottom: 14px; padding-left: .2em; }
-.ww-copy .ww-topic-note {
-  margin-bottom: 14px;
-  color: #49475c;
-  font: 400 15px/1.6 "PT Sans", sans-serif;
-}
-.ww-copy .ww-topic-links a {
-  color: #4830e6;
-  font: inherit;
-  letter-spacing: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.ww-copy .ww-topic-links a:focus-visible,
 .ww-copy .ww-finding h3[id]:focus-visible,
 .ww-copy h4[id]:focus-visible {
   outline: 3px solid #4830e6;
@@ -338,23 +325,29 @@
   object-fit: fill;
   background: #202124;
 }
-.ww-copy .ww-naming-player {
-  width: 100%;
-  max-width: 555px;
+/* Paired stills make the original and proposed navigation easy to compare. */
+.ww-naming-screens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 760px;
   margin: 0 auto;
 }
-.ww-copy .ww-naming-video {
+.ww-naming-screen { min-width: 0; }
+.project-info-value.content.ww-copy .ww-finding .ww-naming-screen .ww-evidence-label { text-align: center; }
+.ww-naming-screen a {
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1000 / 956;
+  padding: 16px;
+  border: 1px solid #e7e1f3;
+  border-radius: 10px;
   background: #faf9fd;
 }
-.ww-copy .ww-naming-comparison figcaption a {
-  display: inline;
-  color: #4830e6;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.ww-copy .ww-evidence .ww-naming-screen img {
+  width: 100%;
+  max-height: none;
+}
+@media (max-width: 600px) {
+  .ww-naming-screens { grid-template-columns: minmax(0, 360px); justify-content: center; }
 }
 .ww-copy .ww-evidence figcaption {
   display: block;
