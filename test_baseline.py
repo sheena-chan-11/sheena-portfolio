@@ -672,7 +672,7 @@ class BaselineTests(unittest.TestCase):
             "cancellation waitlist",
             "completed events or passed deadlines",
             "notifications about future dates",
-            "Client response",
+            "The pro bono client was highly satisfied with the UX research report",
             "Kriste + Women’s Wilderness",
             "We did not conduct follow-up usability testing",
         ):
@@ -682,6 +682,9 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(len(soup.select("#challenge .ww-limitation p")), 3)
         self.assertEqual(len(soup.select(".ww-copy h4")), 3)
         self.assertEqual(soup.select_one("#challenge h2").get_text(strip=True), "Limitations")
+        client_heading = soup.select_one("#client-response")
+        self.assertEqual(client_heading.name, "h2")
+        self.assertIsNotNone(client_heading.parent.find_next_sibling("div", class_="ww-copy").select_one("blockquote"))
         self.assertIsNotNone(soup.h1)
         for obsolete in ("Age Range:", "Cost Clarity", "Number of Participants", "Involvement - Volunteering"):
             self.assertNotIn(obsolete, text)
