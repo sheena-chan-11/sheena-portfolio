@@ -870,10 +870,16 @@ class BaselineTests(unittest.TestCase):
             yellow_digest = hashlib.sha256(yellow.read_bytes()).hexdigest()
             self.assertEqual(image["src"], "/assets/" + yellow.name + "?v=" + yellow_digest[:12])
             self.assertEqual(image.parent["href"], image["src"])
-            from PIL import Image
-            x, y = entry["annotation_source_bbox_half_open"][:2]
-            with Image.open(yellow) as annotated:
-                self.assertEqual(annotated.getpixel((x, y)), (230, 183, 37, 255))
+            from PIL import Image, ImageChops, ImageDraw
+            x, y, right, bottom = entry["annotation_source_bbox_half_open"]
+            with Image.open(yellow) as annotated, Image.open(output) as reference:
+                self.assertEqual(annotated.getpixel((x, y)), (170, 130, 0, 255))
+                self.assertTrue(all(annotated.getpixel((x + i, y + 25)) == (170, 130, 0, 255) for i in range(6)))
+                mask = Image.new("L", annotated.size)
+                ImageDraw.Draw(mask).rectangle((x, y, right - 1, bottom - 1), outline=255, width=6)
+                outside = ImageChops.invert(mask)
+                for channel in ImageChops.difference(annotated, reference).split():
+                    self.assertIsNone(ImageChops.multiply(channel, outside).getbbox())
             self.assertEqual((image["width"], image["height"]), ("530", "905"))
             self.assertEqual(output.read_bytes()[25], 6)  # PNG RGBA, not a white matte.
             self.assertEqual(entry["checks"]["all_four_corner_alpha"], 0)
@@ -1141,7 +1147,7 @@ class BaselineTests(unittest.TestCase):
         self.assertIsNotNone(soup.select_one(".ww-benchmark-copy .ww-benchmark-summary"))
         self.assertIsNotNone(soup.select_one(".ww-benchmark-results table"))
         self.assertEqual(soup.select_one(".ww-benchmark-summary").get_text(), "Overall: Both platforms provide a clear way to navigate the outdoor programs from the homepage, with Backcountry Beauties excelling in task speed and Women’s Wilderness leading in ease of use.")
-        self.assertIn("border: 1px solid #e6b725; pointer-events: none", (ROOT / "assets/womens-wilderness.css").read_text())
+        self.assertIn("border: 2px solid #aa8200; pointer-events: none", (ROOT / "assets/womens-wilderness.css").read_text())
         self.assertIn('color: #08082c; font: 400 16px/1.6 "PT Sans"', (ROOT / "assets/womens-wilderness.css").read_text())
         rows = soup.select(".ww-benchmark tbody tr")
         self.assertEqual([r.th.get_text(strip=True) for r in rows], ["Time on task", "Task success", "Ease of use"])

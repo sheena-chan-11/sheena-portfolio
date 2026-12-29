@@ -364,4 +364,4 @@ the visible homepage photo and layout are unchanged. Reproduction:
 
 The comparison screenshots `ww-categories-womens.png`, `ww-categories-backcountry.png`, and `ww-waitlist-backcountry.png` come from the owner’s Figma Portfolio frame (node 71:720). Their original embedded captions and exterior margins were cropped; the phone screenshots are otherwise unchanged. Gold callouts are added in CSS.
 
-The `ww-program-preview-yellow.png` and `ww-competitor-preview-yellow.png` derivatives change only the original teal annotation strokes to yellow. Rebuild them with `tools/prepare_yellow_comparison_highlights.py`; the original transparent screenshots remain unchanged.
+The `ww-program-preview-yellow.png` and `ww-competitor-preview-yellow.png` derivatives replace the original teal annotation strokes with sharper 6px gold outlines inside the same rectangle bounds. Rebuild them with `tools/prepare_yellow_comparison_highlights.py`; the original transparent screenshots remain unchanged.
